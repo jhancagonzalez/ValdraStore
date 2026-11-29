@@ -1,16 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { formatCop } from "@/lib/format";
+import { OrderPanel } from "../../personalizar/order-panel";
 
 type VariantOption = { option: string; type: string };
 type Variant = {
   id: number;
   options: VariantOption[];
-  price: string | null;
+  price: number | null;
 };
 
 type VariantSelectorProps = {
-  basePrice: string | null;
+  basePrice: number | null;
+  productId: number;
+  title: string;
+  soldOut: boolean;
   optionTypes: string[];
   variants: Variant[];
 };
@@ -19,7 +24,14 @@ type VariantSelectorProps = {
  * Lets the customer pick one option per variant type (size, color) and shows
  * the information of the matching variant (HU-07).
  */
-export const VariantSelector = ({ basePrice, optionTypes, variants }: VariantSelectorProps) => {
+export const VariantSelector = ({
+  basePrice,
+  optionTypes,
+  variants,
+  productId,
+  title,
+  soldOut,
+}: VariantSelectorProps) => {
   const [selected, setSelected] = useState<Record<string, string>>({});
 
   const optionsByType = useMemo(() => {
@@ -51,6 +63,8 @@ export const VariantSelector = ({ basePrice, optionTypes, variants }: VariantSel
     : undefined;
 
   const price = matchingVariant?.price ?? basePrice;
+  const canRequest = Boolean(price && (matchingVariant || variants.length === 0));
+  const missingOptions = optionTypes.filter((type) => !selected[type]);
 
   return (
     <>
@@ -77,7 +91,7 @@ export const VariantSelector = ({ basePrice, optionTypes, variants }: VariantSel
         </fieldset>
       ))}
 
-      {price ? <span className="detail-price">{price}</span> : null}
+      {price ? <span className="detail-price">{formatCop(price)}</span> : null}
 
       <p className="variant-summary" role="status">
         {selectionComplete ? (
@@ -89,8 +103,29 @@ export const VariantSelector = ({ basePrice, optionTypes, variants }: VariantSel
           ) : (
             "Esta combinación no está disponible."
           )
+        ) : !soldOut && missingOptions.length ? (
+          `Selecciona ${missingOptions.map((type) => type.toLocaleLowerCase("es")).join(" y ")} para pedir la prenda.`
         ) : null}
       </p>
+      {soldOut ? <p className="form-error">Prenda agotada</p> : null}
+      {!soldOut && canRequest && price ? (
+        <OrderPanel
+          key={matchingVariant?.id ?? productId}
+          catalog={{
+            productId,
+            variantId: matchingVariant?.id,
+            title,
+            selection: matchingVariant
+              ? optionTypes.map((type) => `${type}: ${selected[type]}`).join(" · ")
+              : "Talla única",
+            unitPrice: price,
+          }}
+        />
+      ) : !soldOut ? (
+        <button type="button" className="button button-primary" disabled>
+          Pedir prenda
+        </button>
+      ) : null}
     </>
   );
 };

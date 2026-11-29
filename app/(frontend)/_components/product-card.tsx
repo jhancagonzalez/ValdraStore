@@ -40,6 +40,7 @@ export const ProductCard = ({ catalogPage = 1, preload = false, product }: Produ
         <span className="product-info">
           <span className="product-category">{visibleCategoryOf(product)?.name}</span>
           <span className="product-name">{product.title}</span>
+          {product.catalogStock === 0 ? <span className="form-error">Prenda agotada</span> : null}
           {price ? <span className="product-price">{price}</span> : null}
         </span>
       </Link>

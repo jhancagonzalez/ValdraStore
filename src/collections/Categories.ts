@@ -1,4 +1,5 @@
 import type { Access, CollectionBeforeValidateHook, CollectionConfig } from "payload";
+import { APIError } from "payload";
 import { hasAdminRole, isAdmin } from "../access/roles";
 import { revalidateCatalog } from "../hooks/revalidate-catalog";
 import { slugifyCategory } from "../lib/categories";
@@ -24,15 +25,13 @@ export const fillCategorySlug: CollectionBeforeValidateHook = ({ data }) => {
 /**
  * Categorías del catálogo (HU-22, decisión D-09).
  *
- * El administrador las crea, edita y deshabilita desde el panel. No se eliminan:
- * una categoría deshabilitada deja de mostrarse a los clientes junto con sus
- * prendas, y se puede volver a habilitar sin perder la relación.
+ * El administrador puede eliminar categorías sin prendas asociadas.
  */
 export const Categories: CollectionConfig = {
   slug: "categories",
   access: {
     create: isAdmin,
-    delete: () => false,
+    delete: isAdmin,
     read: readActiveCategories,
     update: isAdmin,
   },
@@ -81,6 +80,34 @@ export const Categories: CollectionConfig = {
   ],
   hooks: {
     afterChange: [() => revalidateCatalog()],
+    afterDelete: [() => revalidateCatalog()],
+    beforeDelete: [
+      async ({ id, req }) => {
+        const where = { category: { equals: id } };
+        const { totalDocs } = await req.payload.count({
+          collection: "products",
+          where,
+          overrideAccess: true,
+          req,
+        });
+        const draft =
+          totalDocs === 0
+            ? await req.payload.find({
+                collection: "products",
+                depth: 0,
+                draft: true,
+                limit: 1,
+                overrideAccess: true,
+                req,
+                select: { title: true },
+                where,
+              })
+            : null;
+        if (totalDocs || draft?.docs.length) {
+          throw new APIError("Reasigna las prendas de esta categoría antes de eliminarla.", 409);
+        }
+      },
+    ],
     beforeValidate: [fillCategorySlug],
   },
   labels: {

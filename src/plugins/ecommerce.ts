@@ -129,6 +129,21 @@ const ecommerceConfig: EcommercePluginConfig = {
           label: "Material",
           required: true,
         },
+        {
+          name: "catalogStock",
+          type: "number",
+          label: "Unidades disponibles",
+          min: 0,
+          validate: (value: unknown) =>
+            value == null ||
+            (typeof value === "number" && Number.isSafeInteger(value) && value >= 0)
+              ? true
+              : "Indica una cantidad entera de cero o más unidades.",
+          admin: {
+            description:
+              "Deja el campo vacío para stock ilimitado. Escribe 0 para marcar la prenda como agotada.",
+          },
+        },
         ...(defaultCollection.fields ?? []),
       ],
     }),

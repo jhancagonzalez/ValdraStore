@@ -14,7 +14,10 @@ export type CancelOrderState = {
 };
 
 /** Cancela un pedido propio si la máquina de estados lo permite. */
-export const cancelOrder = async (orderNumber: string): Promise<CancelOrderState> => {
+export const cancelOrder = async (
+  orderNumber: string,
+  reason: string,
+): Promise<CancelOrderState> => {
   const customer = await getSessionCustomer();
 
   if (!customer) {
@@ -23,6 +26,14 @@ export const cancelOrder = async (orderNumber: string): Promise<CancelOrderState
 
   if (!isOrderNumber(orderNumber)) {
     return { message: "El número de pedido no es válido.", status: "error" };
+  }
+
+  const justification = typeof reason === "string" ? reason.trim() : "";
+  if (!justification || justification.length > 500) {
+    return {
+      message: "Escribe un motivo de cancelación de hasta 500 caracteres.",
+      status: "error",
+    };
   }
 
   const payload = await getPayloadClient();
@@ -61,7 +72,7 @@ export const cancelOrder = async (orderNumber: string): Promise<CancelOrderState
 
     await payload.update({
       collection: "orders",
-      context: { customerCancellation: true },
+      context: { customerCancellation: true, cancellationJustification: justification },
       data: { status: "cancelada" },
       id: order.id,
       overrideAccess: true,

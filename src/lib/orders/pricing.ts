@@ -16,12 +16,13 @@ export const BASE_UNIT_PRICES: Record<MockupCategory, number> = {
 
 export const MIN_ORDER_QUANTITY = 1;
 export const MAX_ORDER_QUANTITY = 10;
+export const MAX_CATALOG_ORDER_QUANTITY = 5;
 
-export const isOrderQuantity = (value: unknown): value is number =>
+export const isOrderQuantity = (value: unknown, max = MAX_ORDER_QUANTITY): value is number =>
   typeof value === "number" &&
   Number.isInteger(value) &&
   value >= MIN_ORDER_QUANTITY &&
-  value <= MAX_ORDER_QUANTITY;
+  value <= max;
 
 export const calculateOrderTotal = (unitPrice: number, quantity: number): number =>
   unitPrice * quantity;

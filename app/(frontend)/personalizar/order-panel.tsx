@@ -1,15 +1,31 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { formatCop } from "@/lib/format";
 import { isOrderNumber } from "@/lib/orders/order-number";
-import { calculateOrderTotal, getDesignPricing } from "@/lib/orders/pricing";
+import {
+  calculateOrderTotal,
+  getDesignPricing,
+  isOrderQuantity,
+  MAX_CATALOG_ORDER_QUANTITY,
+  MAX_ORDER_QUANTITY,
+} from "@/lib/orders/pricing";
 import { isOrderStatus, ORDER_STATUS_LABELS } from "@/lib/orders/status";
 
 type OrderPanelProps = {
-  approvedDesignId: number;
-  baseId: string;
-};
+  autoOpen?: boolean;
+} & (
+  | { approvedDesignId: number; baseId: string }
+  | {
+      catalog: {
+        productId: number;
+        variantId?: number;
+        title: string;
+        selection: string;
+        unitPrice: number;
+      };
+    }
+);
 
 type Confirmation = {
   orderNumber: string;
@@ -19,15 +35,31 @@ type Confirmation = {
 };
 
 /** Crea el pedido a partir del diseño aprobado (HU-18). */
-export const OrderPanel = ({ approvedDesignId, baseId }: OrderPanelProps) => {
+export const OrderPanel = (props: OrderPanelProps) => {
+  const catalog = "catalog" in props ? props.catalog : null;
+  const autoOpen = props.autoOpen ?? !catalog;
   const quantityId = useId();
-  const pricing = getDesignPricing(baseId);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const successLink = useRef<HTMLAnchorElement>(null);
+  const unitPrice =
+    "catalog" in props ? props.catalog.unitPrice : getDesignPricing(props.baseId)?.unitPrice;
   const [quantity, setQuantity] = useState(1);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const [deferred, setDeferred] = useState(false);
 
-  if (!pricing) {
+  useEffect(() => {
+    const element = dialog.current;
+    if (autoOpen && !element?.open) element?.showModal();
+  }, [autoOpen]);
+
+  useEffect(() => {
+    if (confirmation) successLink.current?.focus();
+  }, [confirmation]);
+
+  if (!unitPrice) {
     return (
       <p className="form-error" role="alert">
         No pudimos calcular el precio de esta prenda.
@@ -35,11 +67,12 @@ export const OrderPanel = ({ approvedDesignId, baseId }: OrderPanelProps) => {
     );
   }
 
-  const unitPrice = pricing.unitPrice;
   const total = calculateOrderTotal(unitPrice, Number.isFinite(quantity) ? quantity : 0);
-  const canSubmit = !pending && quantity >= 1 && quantity <= 10;
+  const maxQuantity = catalog ? MAX_CATALOG_ORDER_QUANTITY : MAX_ORDER_QUANTITY;
+  const canSubmit = !pending && isOrderQuantity(quantity, maxQuantity) && !confirmation;
 
   const submit = async () => {
+    if (!canSubmit) return;
     setPending(true);
     setError(null);
 
@@ -47,7 +80,16 @@ export const OrderPanel = ({ approvedDesignId, baseId }: OrderPanelProps) => {
       const response = await fetch("/api/orders/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ designId: approvedDesignId, quantity }),
+        body: JSON.stringify(
+          "catalog" in props
+            ? {
+                productId: props.catalog.productId,
+                variantId: props.catalog.variantId,
+                unitPrice: props.catalog.unitPrice,
+                quantity,
+              }
+            : { designId: props.approvedDesignId, quantity },
+        ),
       });
       const data = (await response.json().catch(() => null)) as {
         error?: unknown;
@@ -82,62 +124,134 @@ export const OrderPanel = ({ approvedDesignId, baseId }: OrderPanelProps) => {
     }
   };
 
-  if (confirmation) {
-    const statusLabel = isOrderStatus(confirmation.status)
+  const statusLabel =
+    confirmation &&
+    (isOrderStatus(confirmation.status)
       ? ORDER_STATUS_LABELS[confirmation.status]
-      : confirmation.status;
-
-    return (
-      <div className="design-approval-note" role="status">
-        <p className="design-approval-title">Pedido #{confirmation.orderNumber} creado</p>
-        <p>
-          Estado: {statusLabel}. Cantidad: {confirmation.quantity}. Total:{" "}
-          {formatCop(confirmation.total)}. Guarda este número y consulta el estado en{" "}
-          <a href={`/pedidos?pedido=${confirmation.orderNumber}`}>Mis pedidos</a>.
-        </p>
-      </div>
-    );
-  }
+      : confirmation.status);
 
   return (
-    <section className="order-panel" aria-labelledby={`${quantityId}-title`}>
-      <h3 id={`${quantityId}-title`}>Crear pedido</h3>
-      <p>
-        Precio de la prenda: {formatCop(unitPrice)}. Elige la cantidad; el stock se descuenta al
-        crear el pedido.
-      </p>
-      <div className="order-panel-row">
-        <div className="order-panel-field">
-          <label htmlFor={quantityId}>Cantidad</label>
-          <input
-            id={quantityId}
-            type="number"
-            min={1}
-            max={10}
-            step={1}
-            value={quantity}
-            disabled={pending}
-            onChange={(event) => setQuantity(Number(event.target.value))}
-          />
-        </div>
-        <p className="order-panel-total">Total: {formatCop(total)}</p>
-      </div>
-      {error ? (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      ) : null}
+    <>
       <button
+        ref={opener}
         type="button"
         className="button button-primary"
-        disabled={!canSubmit}
-        aria-busy={pending}
-        onClick={() => {
-          void submit();
-        }}
+        onClick={() => dialog.current?.showModal()}
       >
-        {pending ? "Creando pedido…" : "Crear pedido"}
+        {confirmation
+          ? `Ver confirmación #${confirmation.orderNumber}`
+          : catalog
+            ? "Pedir prenda"
+            : "Solicitar prendas"}
       </button>
-    </section>
+      {deferred && !confirmation && !catalog ? (
+        <p className="design-approval-note" role="status">
+          Tu diseño quedó aprobado. Puedes solicitar la prenda más tarde desde{" "}
+          <a href="/mis-disenos">Mis diseños aprobados</a>.
+        </p>
+      ) : null}
+      <dialog
+        ref={dialog}
+        className="approval-dialog"
+        aria-labelledby={`${quantityId}-title`}
+        onCancel={(event) => {
+          if (pending) event.preventDefault();
+        }}
+        onClose={() => opener.current?.focus()}
+      >
+        <div className="approval-dialog-body">
+          {confirmation ? (
+            <>
+              <h3 id={`${quantityId}-title`}>Pedido #{confirmation.orderNumber} creado</h3>
+              <p role="status">
+                Tu solicitud fue creada y está pendiente de elaboración. Estado: {statusLabel}.
+                Cantidad: {confirmation.quantity}. Total: {formatCop(confirmation.total)}.
+              </p>
+              <div className="approval-dialog-actions">
+                <a
+                  ref={successLink}
+                  className="button button-primary"
+                  href={`/pedidos?pedido=${confirmation.orderNumber}#pedido`}
+                >
+                  Ver pedido
+                </a>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  onClick={() => dialog.current?.close()}
+                >
+                  Cerrar
+                </button>
+              </div>
+            </>
+          ) : (
+            <form
+              className="order-request-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submit();
+              }}
+            >
+              <h3 id={`${quantityId}-title`}>¿Cuántas prendas quieres solicitar?</h3>
+              {catalog ? (
+                <p>
+                  <strong>{catalog.title}</strong> · {catalog.selection}
+                </p>
+              ) : null}
+              <p>
+                Precio de la prenda: {formatCop(unitPrice)}. Elige la cantidad; el stock se
+                descuenta al crear el pedido.
+              </p>
+              <div className="order-panel-row">
+                <div className="order-panel-field">
+                  <label htmlFor={quantityId}>Cantidad</label>
+                  <input
+                    id={quantityId}
+                    type="number"
+                    min={1}
+                    max={maxQuantity}
+                    step={1}
+                    required
+                    value={quantity || ""}
+                    disabled={pending}
+                    onChange={(event) => setQuantity(Number(event.target.value))}
+                  />
+                </div>
+                <p className="order-panel-total">Total: {formatCop(total)}</p>
+              </div>
+              {catalog ? (
+                <p className="form-hint">Máximo {maxQuantity} unidades por pedido.</p>
+              ) : null}
+              {error ? (
+                <p className="form-error" role="alert">
+                  {error}
+                </p>
+              ) : null}
+              <div className="approval-dialog-actions">
+                <button
+                  type="submit"
+                  className="button button-primary"
+                  disabled={!canSubmit}
+                  aria-busy={pending}
+                >
+                  {pending ? "Creando pedido…" : catalog ? "Solicitar" : "Crear pedido"}
+                </button>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  disabled={pending}
+                  onClick={() => {
+                    setDeferred(true);
+                    dialog.current?.close();
+                  }}
+                >
+                  {catalog ? "Volver" : "Pedir más tarde"}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </dialog>
+    </>
   );
 };

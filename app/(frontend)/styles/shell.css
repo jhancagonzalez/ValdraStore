@@ -542,6 +542,13 @@
   justify-self: start;
 }
 
+.approved-design-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 .orders-card-heading {
   display: flex;
   flex-wrap: wrap;
@@ -557,24 +564,21 @@
   font-weight: 500;
 }
 
-/* Consulta por número */
+/* Filtros de pedidos */
 
-.orders-lookup-row {
+.orders-card .orders-lookup-form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 12rem) auto;
+  align-items: center;
+  gap: 12px;
+  max-width: none;
 }
 
-.orders-card .orders-lookup-row input {
-  height: 48px;
-  font-size: 1.0625rem;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
-}
-
-.orders-lookup-row .button {
+.orders-card .orders-lookup-form :is(input, select, .button) {
   min-height: 48px;
+}
+
+.orders-lookup-form .button {
   padding: 0 24px;
   white-space: nowrap;
 }
@@ -1020,11 +1024,11 @@
 }
 
 @media (max-width: 640px) {
-  .orders-lookup-row {
+  .orders-card .orders-lookup-form {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .orders-lookup-row .button {
+  .orders-lookup-form .button {
     width: 100%;
   }
 

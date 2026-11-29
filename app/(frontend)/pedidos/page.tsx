@@ -65,18 +65,31 @@ const closedOrderMessage = (status: OrderStatus) => {
 };
 
 type OrdersPageProps = {
-  searchParams: Promise<{ pedido?: string }>;
+  searchParams: Promise<{ pedido?: string; q?: string; sort?: string; page?: string }>;
 };
 
 export default async function OrdersPage({ searchParams }: OrdersPageProps) {
   const params = await searchParams;
   const requestedOrderNumber = typeof params.pedido === "string" ? params.pedido.trim() : "";
+  const query = typeof params.q === "string" ? params.q.trim().slice(0, 80) : "";
+  const oldestFirst = params.sort === "oldest";
+  const page =
+    typeof params.page === "string" && /^\d{1,7}$/.test(params.page)
+      ? Math.max(1, Number(params.page))
+      : 1;
+  const listHref = (pageNumber: number) => {
+    const search = new URLSearchParams();
+    if (query) search.set("q", query);
+    if (oldestFirst) search.set("sort", "oldest");
+    if (pageNumber > 1) search.set("page", String(pageNumber));
+    return search.size ? `/pedidos?${search}` : "/pedidos";
+  };
   const customer = await getSessionCustomer();
 
   if (!customer) {
     const nextPath = requestedOrderNumber
       ? `/pedidos?pedido=${encodeURIComponent(requestedOrderNumber)}`
-      : "/pedidos";
+      : listHref(page);
     redirect(`/login?next=${encodeURIComponent(nextPath)}`);
   }
 
@@ -86,8 +99,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
 
   if (requestedOrderNumber) {
     if (!isOrderNumber(requestedOrderNumber)) {
-      lookupError =
-        "Escribe el número completo de 6 dígitos, sin espacios ni ceros al inicio. Lo viste al confirmar tu pedido.";
+      lookupError = "El número de pedido no es válido.";
     } else {
       const result = await payload.find({
         collection: "orders",
@@ -111,18 +123,49 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
     }
   }
 
-  const orders = await payload.find({
-    collection: "orders",
-    depth: 0,
-    limit: 100,
-    overrideAccess: false,
-    pagination: false,
-    sort: "-createdAt",
-    user: customer,
-    where: { customer: { equals: customer.id } },
-  });
-  const listedOrders = orders.docs.filter((order) => isOrderNumber(order.orderNumber));
+  const orders = lookedUpOrder
+    ? null
+    : await payload.find({
+        collection: "orders",
+        depth: 0,
+        limit: 20,
+        page,
+        overrideAccess: false,
+        sort: oldestFirst ? ["createdAt", "id"] : ["-createdAt", "-id"],
+        user: customer,
+        where: {
+          customer: { equals: customer.id },
+          ...(query
+            ? {
+                or: [
+                  { orderNumber: { contains: query.replace(/^#/, "") || query } },
+                  { garmentLabel: { like: query } },
+                ],
+              }
+            : {}),
+        },
+      });
+  const listedOrders = orders?.docs.filter((order) => isOrderNumber(order.orderNumber)) ?? [];
   const lookedUpNumber = lookedUpOrder?.orderNumber ?? requestedOrderNumber;
+  const cancellationReason =
+    lookedUpOrder?.status === "cancelada"
+      ? (
+          await payload.find({
+            collection: "orders",
+            depth: 0,
+            limit: 1,
+            pagination: false,
+            overrideAccess: true,
+            select: { statusHistory: true },
+            where: {
+              id: { equals: lookedUpOrder.id },
+              customer: { equals: customer.id },
+            },
+          })
+        ).docs[0]?.statusHistory?.findLast(
+          (entry) => entry.toStatus === "cancelada" && entry.changedBy != null,
+        )?.note
+      : null;
   const canCancel =
     lookedUpOrder !== null &&
     isOrderStatus(lookedUpOrder.status) &&
@@ -138,47 +181,11 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
         </p>
       </div>
 
-      <section className="orders-card orders-lookup" aria-labelledby="orders-lookup-title">
-        <div className="orders-card-heading">
-          <h2 id="orders-lookup-title">Consultar por número</h2>
-          <p className="form-hint">Solo aparecen los pedidos de tu cuenta.</p>
-        </div>
-        <form className="orders-lookup-form" method="get" action="/pedidos#pedido">
-          <div className="form-field">
-            <label htmlFor="order-number">Número de pedido</label>
-            <div className="orders-lookup-row">
-              <input
-                id="order-number"
-                name="pedido"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                maxLength={6}
-                pattern="[0-9]{6}"
-                placeholder="123456"
-                defaultValue={requestedOrderNumber}
-                aria-invalid={Boolean(lookupError)}
-                aria-describedby={
-                  lookupError ? "order-number-hint order-number-error" : "order-number-hint"
-                }
-              />
-              <button type="submit" className="button button-primary">
-                Consultar pedido
-              </button>
-            </div>
-          </div>
-        </form>
-        <p className="form-hint" id="order-number-hint">
-          Son los 6 dígitos que viste al confirmar el pedido, por ejemplo 123456.
+      {lookupError ? (
+        <p className="form-error" role="alert">
+          {lookupError}
         </p>
-        {lookupError ? (
-          <p className="form-error" id="order-number-error" role="alert">
-            {lookupError}
-          </p>
-        ) : null}
-      </section>
+      ) : null}
 
       {lookedUpOrder ? (
         <section
@@ -200,6 +207,13 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           </div>
 
           <OrderProgress status={lookedUpOrder.status} />
+
+          {cancellationReason ? (
+            <div className="order-callout" role="note">
+              <h3 className="order-callout-title">Motivo de cancelación</h3>
+              <p>{cancellationReason}</p>
+            </div>
+          ) : null}
 
           {lookedUpOrder.status === "en_produccion" ? (
             <div className="order-callout" role="note">
@@ -240,7 +254,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
             ) : (
               <p className="order-detail-note">{closedOrderMessage(lookedUpOrder.status)}</p>
             )}
-            <Link className="button button-secondary" href="/pedidos">
+            <Link className="button button-secondary" href={listHref(page)}>
               Ver todos mis pedidos
             </Link>
           </div>
@@ -251,17 +265,44 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
             <h2 id="orders-list-title">Todos tus pedidos</h2>
             {listedOrders.length ? (
               <p className="orders-count">
-                {listedOrders.length} {listedOrders.length === 1 ? "pedido" : "pedidos"}
+                {orders?.totalDocs} {orders?.totalDocs === 1 ? "pedido" : "pedidos"}
               </p>
             ) : null}
           </div>
+          <form className="orders-lookup-form" action="/pedidos">
+            <div className="form-field">
+              <label className="sr-only" htmlFor="orders-query">
+                Buscar por número o prenda
+              </label>
+              <input
+                id="orders-query"
+                name="q"
+                type="search"
+                placeholder="Buscar por número o prenda"
+                maxLength={80}
+                defaultValue={query}
+              />
+            </div>
+            <div className="form-field">
+              <label className="sr-only" htmlFor="orders-sort">
+                Ordenar por fecha
+              </label>
+              <select id="orders-sort" name="sort" defaultValue={oldestFirst ? "oldest" : "newest"}>
+                <option value="newest">Más recientes primero</option>
+                <option value="oldest">Más antiguos primero</option>
+              </select>
+            </div>
+            <button type="submit" className="button button-primary">
+              Aplicar
+            </button>
+          </form>
           {listedOrders.length ? (
             <ul className="orders-list">
               {listedOrders.map((order) => (
                 <li key={order.id}>
                   <Link
                     className="order-card"
-                    href={`/pedidos?pedido=${encodeURIComponent(order.orderNumber ?? "")}#pedido`}
+                    href={`${listHref(page)}${listHref(page).includes("?") ? "&" : "?"}pedido=${order.orderNumber}#pedido`}
                   >
                     <span className="order-card-head">
                       <span className="order-card-number">Pedido #{order.orderNumber}</span>
@@ -284,6 +325,11 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
                 </li>
               ))}
             </ul>
+          ) : query || page > 1 ? (
+            <div className="orders-empty">
+              <p>No encontramos pedidos para esta búsqueda.</p>
+              <Link href="/pedidos">Ver todos mis pedidos</Link>
+            </div>
           ) : (
             <div className="orders-empty">
               <p className="orders-empty-title">Todavía no tienes pedidos</p>
@@ -296,6 +342,12 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
               </Link>
             </div>
           )}
+          {orders?.hasPrevPage || orders?.hasNextPage ? (
+            <nav className="order-detail-actions" aria-label="Páginas de pedidos">
+              {orders.hasPrevPage ? <Link href={listHref(page - 1)}>Anterior</Link> : null}
+              {orders.hasNextPage ? <Link href={listHref(page + 1)}>Siguiente</Link> : null}
+            </nav>
+          ) : null}
         </section>
       )}
     </main>
