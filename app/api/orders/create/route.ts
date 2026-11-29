@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { APIError } from "payload";
+import { revalidateCatalog } from "@/hooks/revalidate-catalog";
 import { getSessionCustomer } from "@/lib/auth";
 import { MAX_ORDER_QUANTITY, MIN_ORDER_QUANTITY } from "@/lib/orders/pricing";
 import { getPayloadClient } from "@/lib/payload";
@@ -35,11 +36,30 @@ export async function POST(request: Request) {
     return errorResponse("No pudimos leer la solicitud.", 400);
   }
 
-  const input = body as { designId?: unknown; quantity?: unknown };
+  if (!body || typeof body !== "object") return errorResponse("Solicitud no válida.", 400);
+  const input = body as {
+    designId?: unknown;
+    productId?: unknown;
+    unitPrice?: unknown;
+    variantId?: unknown;
+    quantity?: unknown;
+  };
   const designId = Number(input.designId);
+  const catalog = input.productId !== undefined;
+  const productId = Number(input.productId);
+  const variantId = input.variantId == null ? undefined : Number(input.variantId);
   const quantity = Number(input.quantity ?? 1);
 
-  if (!Number.isInteger(designId) || designId <= 0) {
+  if (
+    catalog &&
+    (!Number.isSafeInteger(productId) ||
+      productId <= 0 ||
+      input.designId !== undefined ||
+      (variantId !== undefined && (!Number.isSafeInteger(variantId) || variantId <= 0)))
+  ) {
+    return errorResponse("Selecciona una prenda y una variante válidas.", 400);
+  }
+  if (!catalog && (!Number.isInteger(designId) || designId <= 0)) {
     return errorResponse("Selecciona un diseño aprobado.", 400);
   }
 
@@ -57,10 +77,17 @@ export async function POST(request: Request) {
     const order = await payload.create({
       collection: "orders",
       // El hook completa cliente, instantáneas, precio y estado inicial.
-      data: { design: designId, quantity } as never,
+      data: (catalog
+        ? { catalogProductId: productId, quantity }
+        : { design: designId, quantity }) as never,
+      context: catalog
+        ? { catalogVariantId: variantId, catalogQuotedPrice: input.unitPrice }
+        : undefined,
       overrideAccess: false,
       user: customer,
     });
+
+    if (catalog) revalidateCatalog();
 
     return NextResponse.json(
       {

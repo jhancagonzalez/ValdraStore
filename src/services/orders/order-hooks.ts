@@ -8,12 +8,20 @@ import type {
 } from "payload";
 import { APIError } from "payload";
 import { hasAdminRole } from "@/access/roles";
+import { revalidateCatalog } from "@/hooks/revalidate-catalog";
 import { getMockupBase, getMockupBaseName, isMockupSize } from "@/lib/mockup-bases";
 import { MAX_ACTIVE_ORDERS } from "@/lib/orders/limits";
-import { calculateOrderTotal, getDesignPricing, isOrderQuantity } from "@/lib/orders/pricing";
+import {
+  calculateOrderTotal,
+  getDesignPricing,
+  isOrderQuantity,
+  MAX_CATALOG_ORDER_QUANTITY,
+  MAX_ORDER_QUANTITY,
+} from "@/lib/orders/pricing";
 import { canTransitionOrderStatus, isOrderStatus } from "@/lib/orders/status";
 import { getStockKey, hasEnoughStock, shouldRestoreStockOnDelete } from "@/lib/orders/stock";
 import { enforceCustomerOrderRateLimit } from "@/lib/rate-limit";
+import { catalogOrderTransaction, reserveCatalogOrder } from "@/services/orders/catalog-order";
 import { countActiveOrdersForCustomer } from "@/services/orders/customer-account";
 import { generateOrderNumber } from "@/services/orders/order-number";
 
@@ -36,6 +44,7 @@ const IMMUTABLE_FIELDS = [
   "orderNumber",
   "customer",
   "design",
+  "catalogProductId",
   "quantity",
   "garmentBase",
   "garmentLabel",
@@ -208,47 +217,18 @@ export const setOrderData: CollectionBeforeValidateHook = async ({ data, operati
     throw new APIError("Inicia sesión para crear un pedido.", 401);
   }
 
-  const designId = relationID(input.design);
-
-  if (!designId) {
-    throw new APIError("Selecciona un diseño aprobado.", 400);
-  }
-
-  const design = await req.payload.findByID({
-    collection: "approved-designs",
-    depth: 0,
-    disableErrors: true,
-    id: designId,
-    overrideAccess: true,
-    req,
-  });
-
   const customerId = isAdminUser ? relationID(input.customer) : relationID(req.user);
 
   if (!customerId) {
     throw new APIError("Selecciona el cliente del pedido.", 400);
   }
 
-  if (!design || relationID(design.customer) !== customerId) {
-    throw new APIError("Selecciona un diseño aprobado que pertenezca al cliente.", 400);
-  }
-
-  const size = design.size;
-
-  if (!isMockupSize(size)) {
-    throw new APIError("El diseño no tiene una talla válida.", 400);
-  }
-
-  const pricing = getDesignPricing(design.garment);
-
-  if (!pricing) {
-    throw new APIError("La prenda del diseño no tiene un precio configurado.", 400);
-  }
-
   const quantity = Number(input.quantity ?? 1);
 
-  if (!isOrderQuantity(quantity)) {
-    throw new APIError("La cantidad debe ser un entero entre 1 y 10.", 400);
+  const maxQuantity =
+    input.catalogProductId != null ? MAX_CATALOG_ORDER_QUANTITY : MAX_ORDER_QUANTITY;
+  if (!isOrderQuantity(quantity, maxQuantity)) {
+    throw new APIError(`La cantidad debe ser un entero entre 1 y ${maxQuantity}.`, 400);
   }
 
   const activeOrders = await countActiveOrdersForCustomer(req.payload, customerId, req);
@@ -264,6 +244,54 @@ export const setOrderData: CollectionBeforeValidateHook = async ({ data, operati
     await enforceCustomerOrderRateLimit(req, customerId);
   }
 
+  const common = {
+    createdBy: isAdminUser ? relationID(req.user) : null,
+    customer: customerId,
+    orderNumber: await generateUniqueOrderNumber(req),
+    quantity,
+    source: isAdminUser ? "admin" : "customer",
+    status: "pendiente",
+    statusHistory: [],
+    stockRestored: false,
+  };
+
+  if (input.catalogProductId != null) {
+    const productId = input.catalogProductId;
+    if (
+      typeof productId !== "number" ||
+      !Number.isSafeInteger(productId) ||
+      productId < 1 ||
+      input.design != null
+    ) {
+      throw new APIError("Selecciona una prenda válida del catálogo.", 400);
+    }
+    const catalog = await reserveCatalogOrder(req, productId, quantity);
+    return {
+      ...common,
+      ...catalog,
+      design: null,
+      total: calculateOrderTotal(catalog.unitPrice, quantity),
+    };
+  }
+
+  const designId = relationID(input.design);
+  if (!designId) throw new APIError("Selecciona un diseño aprobado.", 400);
+  const design = await req.payload.findByID({
+    collection: "approved-designs",
+    depth: 0,
+    disableErrors: true,
+    id: designId,
+    overrideAccess: true,
+    req,
+  });
+  if (!design || relationID(design.customer) !== customerId) {
+    throw new APIError("Selecciona un diseño aprobado que pertenezca al cliente.", 400);
+  }
+  const size = design.size;
+  if (!isMockupSize(size)) throw new APIError("El diseño no tiene una talla válida.", 400);
+  const pricing = getDesignPricing(design.garment);
+  if (!pricing) throw new APIError("La prenda del diseño no tiene un precio configurado.", 400);
+
   const stockKey = getStockKey(pricing.base.id, size);
   const stock = await findStock(req, stockKey);
 
@@ -271,24 +299,15 @@ export const setOrderData: CollectionBeforeValidateHook = async ({ data, operati
     throw new APIError("No hay stock suficiente para esa prenda y talla.", 409);
   }
 
-  const orderNumber = await generateUniqueOrderNumber(req);
-
   return {
     ...input,
+    ...common,
     category: pricing.base.categoryLabel,
     colorLabel: pricing.base.colorLabel,
-    createdBy: isAdminUser ? relationID(req.user) : null,
-    customer: customerId,
     design: designId,
     garmentBase: pricing.base.id,
     garmentLabel: getMockupBaseName(pricing.base),
-    orderNumber,
-    quantity,
     size,
-    source: isAdminUser ? "admin" : "customer",
-    status: "pendiente",
-    statusHistory: [],
-    stockRestored: false,
     total: calculateOrderTotal(pricing.unitPrice, quantity),
     unitPrice: pricing.unitPrice,
   };
@@ -316,11 +335,20 @@ export const updateOrderStatus: CollectionBeforeChangeHook = async ({
   // formulario ni el hook; si se reescribiera aquí, una segunda petición
   // concurrente podría volver a habilitar la devolución de stock.
   delete safeInput.stockRestored;
+  delete safeInput.cancellationReason;
 
   for (const key of IMMUTABLE_FIELDS) {
     if (changedValue(key, input[key], previous[key])) {
       throw new APIError("Solo se puede cambiar el estado del pedido.", 400);
     }
+  }
+
+  const db = await catalogOrderTransaction(req);
+  const current = await db.execute(
+    sql`SELECT status FROM orders WHERE id = ${originalDoc.id} FOR UPDATE`,
+  );
+  if (current.rows[0]?.status !== previous.status) {
+    throw new APIError("El estado del pedido cambió. Actualiza la página para verlo.", 409);
   }
 
   if (safeInput.status === undefined || safeInput.status === previous.status) {
@@ -339,9 +367,19 @@ export const updateOrderStatus: CollectionBeforeChangeHook = async ({
   }
 
   if (!canTransitionOrderStatus(previous.status, safeInput.status)) {
+    if (previous.status === "cancelada") {
+      throw new APIError("Un pedido cancelado no puede cambiar de estado.", 409);
+    }
     throw new APIError(`No se puede pasar de ${previous.status} a ${safeInput.status}.`, 400);
   }
 
+  const reasonInput = isCustomerCancellation
+    ? req.context?.cancellationJustification
+    : input.cancellationReason;
+  const justification = typeof reasonInput === "string" ? reasonInput.trim() : "";
+  if (safeInput.status === "cancelada" && (!justification || justification.length > 500)) {
+    throw new APIError("Escribe un motivo de cancelación de hasta 500 caracteres.", 400);
+  }
   const history = Array.isArray(previous.statusHistory) ? previous.statusHistory : [];
 
   return {
@@ -352,7 +390,12 @@ export const updateOrderStatus: CollectionBeforeChangeHook = async ({
         changedAt: new Date().toISOString(),
         changedBy: isCustomerCancellation ? null : relationID(req.user),
         fromStatus: previous.status,
-        note: isCustomerCancellation ? "Cancelado por el cliente" : undefined,
+        note:
+          safeInput.status === "cancelada"
+            ? isCustomerCancellation
+              ? `Cancelado por el cliente: ${justification}`
+              : justification
+            : undefined,
         toStatus: safeInput.status,
       },
     ],
@@ -372,6 +415,27 @@ export const applyStockChange: CollectionAfterChangeHook = async ({
   req,
 }) => {
   const order = doc as Row;
+
+  if (typeof order.catalogProductId === "number") {
+    if (
+      operation === "update" &&
+      order.status === "cancelada" &&
+      (previousDoc as Row | undefined)?.status !== "cancelada"
+    ) {
+      const db = await catalogOrderTransaction(req);
+      await db.execute(sql`
+        WITH claimed AS (
+          UPDATE orders SET stock_restored = true
+          WHERE id = ${Number(order.id)} AND status = 'cancelada' AND stock_restored = false
+          RETURNING quantity
+        )
+        UPDATE products SET catalog_stock = catalog_stock + (SELECT quantity FROM claimed)
+        WHERE id = ${order.catalogProductId} AND catalog_stock IS NOT NULL AND EXISTS (SELECT 1 FROM claimed)
+      `);
+      revalidateCatalog();
+    }
+    return doc;
+  }
 
   if (operation === "create") {
     await adjustStock(req, stockKeyFromDoc(order), -Number(order.quantity ?? 0));
@@ -396,7 +460,16 @@ export const restoreStockOnDelete: CollectionAfterDeleteHook = async ({ doc, req
   const order = doc as Row;
 
   if (shouldRestoreStockOnDelete(order.status, order.stockRestored)) {
-    await adjustStock(req, stockKeyFromDoc(order), Number(order.quantity ?? 0));
+    if (typeof order.catalogProductId === "number") {
+      const db = await catalogOrderTransaction(req);
+      await db.execute(sql`
+        UPDATE products SET catalog_stock = catalog_stock + ${Number(order.quantity)}
+        WHERE id = ${order.catalogProductId} AND catalog_stock IS NOT NULL
+      `);
+      revalidateCatalog();
+    } else {
+      await adjustStock(req, stockKeyFromDoc(order), Number(order.quantity ?? 0));
+    }
   }
 
   return doc;

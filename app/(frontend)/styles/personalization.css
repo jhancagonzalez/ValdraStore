@@ -1484,6 +1484,15 @@
   line-height: 1.6;
 }
 
+.order-request-form {
+  display: grid;
+  gap: 16px;
+}
+
+.order-request-form > :is(h3, p) {
+  margin: 0;
+}
+
 .order-panel-row {
   display: flex;
   align-items: end;

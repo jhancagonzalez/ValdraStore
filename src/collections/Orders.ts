@@ -54,7 +54,7 @@ export const Orders: CollectionConfig = {
   admin: {
     defaultColumns: ["orderNumber", "customer", "status", "quantity", "total", "createdAt"],
     description:
-      "Pedidos de prendas personalizadas. Busca por número, prenda, talla o color y filtra por estado desde «Filtros». El cliente, el precio y las instantáneas se fijan en servidor.",
+      "Pedidos de catálogo y prendas personalizadas. Busca por número, prenda, talla o color y filtra por estado desde «Filtros».",
     group: "Pedidos",
     listSearchableFields: ["orderNumber", "garmentLabel", "garmentBase", "colorLabel", "size"],
     useAsTitle: "orderNumber",
@@ -95,7 +95,21 @@ export const Orders: CollectionConfig = {
       index: true,
       label: "Diseño aprobado",
       relationTo: "approved-designs",
-      required: true,
+    },
+    {
+      name: "catalogProductId",
+      type: "number",
+      label: "ID de prenda del catálogo",
+      admin: { readOnly: true, condition: (data) => Boolean(data.catalogProductId) },
+    },
+    {
+      name: "approvedDesignPreview",
+      type: "ui",
+      admin: {
+        components: {
+          Field: "@/components/admin/designs/ApprovedDesignPreview#ApprovedDesignPreview",
+        },
+      },
     },
     {
       name: "quantity",
@@ -168,6 +182,23 @@ export const Orders: CollectionConfig = {
       label: "Estado",
       options: statusOptions,
       required: true,
+    },
+    {
+      name: "cancellationReason",
+      type: "textarea",
+      virtual: true,
+      maxLength: 500,
+      label: "Motivo de cancelación",
+      access: {
+        create: () => false,
+        read: ({ req }) => hasAdminRole(req.user),
+        update: ({ req }) => hasAdminRole(req.user),
+      },
+      admin: {
+        condition: (data) => data.status === "cancelada",
+        description: "Obligatorio al cancelar. El cliente verá este mensaje en Mis pedidos.",
+        position: "sidebar",
+      },
     },
     {
       name: "source",

@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProductVariants, getPublishedProductById } from "@/lib/catalog";
 import { visibleCategoryOf } from "@/lib/categories";
-import { formatCop } from "@/lib/format";
 import { collectProductImages } from "@/lib/media";
 import type { Variant, VariantOption, VariantType } from "../../../../payload-types";
 import { ProductGallery } from "../../_components/product-gallery";
@@ -15,7 +13,7 @@ export const metadata: Metadata = { title: "Prenda" };
 type SelectedVariant = {
   id: number;
   options: { type: string; option: string }[];
-  price: string | null;
+  price: number | null;
 };
 
 const toSelectedVariant = (variant: Variant): SelectedVariant => ({
@@ -31,7 +29,7 @@ const toSelectedVariant = (variant: Variant): SelectedVariant => ({
         : null;
     return [{ option: variantOption.label, type: variantType?.label ?? "" }];
   }),
-  price: formatCop(variant.priceInCOP),
+  price: variant.priceInCOPEnabled ? (variant.priceInCOP ?? null) : null,
 });
 
 type ProductDetailPageProps = {
@@ -60,7 +58,7 @@ export default async function ProductDetailPage({ params, searchParams }: Produc
   }
 
   const images = collectProductImages(product);
-  const basePrice = formatCop(product.priceInCOP);
+  const basePrice = product.priceInCOPEnabled ? (product.priceInCOP ?? null) : null;
   const parsedPage = Number.parseInt(pageParam ?? "1", 10);
   const catalogPage = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
@@ -77,21 +75,14 @@ export default async function ProductDetailPage({ params, searchParams }: Produc
             <span className="detail-label">Material</span>
             <span>{product.material}</span>
           </div>
-          {variants.length > 0 ? (
-            <VariantSelector basePrice={basePrice} optionTypes={optionTypes} variants={variants} />
-          ) : basePrice ? (
-            <span className="detail-price">{basePrice}</span>
-          ) : null}
-          <div className="detail-personalize">
-            <span className="detail-label">Personalización</span>
-            <p>
-              ¿Quieres esta prenda con un diseño propio? Abre el personalizador, elige la prenda
-              base y describe tu idea.
-            </p>
-            <Link className="button button-secondary" href="/personalizar">
-              Abrir personalizador
-            </Link>
-          </div>
+          <VariantSelector
+            basePrice={basePrice}
+            optionTypes={optionTypes}
+            variants={variants}
+            productId={product.id}
+            title={product.title}
+            soldOut={product.catalogStock === 0}
+          />
           <div className="detail-back">
             <BackToCatalogButton page={catalogPage} />
           </div>

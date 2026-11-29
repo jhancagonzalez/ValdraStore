@@ -1,47 +1,40 @@
 import type { Access, CollectionConfig } from "payload";
-import { hasAdminRole, isAdmin } from "@/access/roles";
+import { APIError } from "payload";
+import { hasAdminRole } from "@/access/roles";
 import { enforceApprovedDesignLimit } from "./approved-designs-hooks";
 
 /** Solo un cliente con sesión puede registrar una aprobación (HU-17). */
 const isCustomerSession: Access = ({ req }) => req.user?.collection === "customers";
 
-/**
- * Administradores ven todos los diseños; cada cliente ve solo los suyos. Payload
- * combina este filtro con el id solicitado, así que un cliente no puede leer el
- * diseño de otro cambiando el id desde el navegador.
- */
-const isAdminOrOwner: Access = ({ req }) => {
-  if (hasAdminRole(req.user)) {
-    return true;
-  }
+const ownerOnly: Access = ({ req }) =>
+  req.user?.collection === "customers" ? { customer: { equals: req.user.id } } : false;
 
-  const userId = req.user?.id;
-
-  if (userId === undefined || userId === null) {
-    return false;
-  }
-
-  return { customer: { equals: userId } };
+const orderedDesignsForAdmin: Access = async ({ req, id }) => {
+  if (!hasAdminRole(req.user)) return false;
+  const { docs } = await req.payload.find({
+    collection: "orders",
+    depth: 0,
+    limit: id != null ? 1 : 0,
+    pagination: false,
+    overrideAccess: false,
+    req,
+    select: { design: true },
+    where: { design: id != null ? { equals: id } : { exists: true } },
+  });
+  const ids = [
+    ...new Set(docs.flatMap(({ design }) => (typeof design === "number" ? [design] : []))),
+  ];
+  return ids.length > 0 ? { id: { in: ids } } : { id: { equals: 0 } };
 };
 
-/**
- * Diseño final aprobado por el cliente (HU-17). Es la única pieza del flujo de
- * personalización que se persiste: la propuesta y su historial siguen viviendo
- * en el navegador.
- *
- * El criterio «asociado al pedido» queda como punto de extensión: los pedidos
- * están desactivados y no hay historia que los solicite, así que la referencia
- * se guarda en texto y la relación real se agregará en el Sprint 3.
- */
+/** Diseño final aprobado por el cliente (HU-17). */
 export const ApprovedDesigns: CollectionConfig = {
   slug: "approved-designs",
   access: {
     create: isCustomerSession,
-    delete: isAdmin,
-    read: isAdminOrOwner,
-    // Un diseño aprobado no se modifica (criterio 3); solo un administrador
-    // puede intervenir, y el cambio queda registrado por la auditoría de Payload.
-    update: isAdmin,
+    delete: ownerOnly,
+    read: (args) => (hasAdminRole(args.req.user) ? orderedDesignsForAdmin(args) : ownerOnly(args)),
+    update: orderedDesignsForAdmin,
   },
   admin: {
     defaultColumns: ["garmentLabel", "colorLabel", "size", "customer", "approvedAt"],
@@ -92,8 +85,9 @@ export const ApprovedDesigns: CollectionConfig = {
       name: "image",
       type: "textarea",
       admin: {
-        description:
-          "Imagen final en data URL. Solo la ven el cliente propietario y los administradores.",
+        components: {
+          Field: "@/components/admin/designs/ApprovedDesignPreview#ApprovedDesignPreview",
+        },
       },
       label: "Diseño aprobado",
       maxLength: 3_000_000,
@@ -117,6 +111,19 @@ export const ApprovedDesigns: CollectionConfig = {
   ],
   hooks: {
     beforeValidate: [enforceApprovedDesignLimit],
+    beforeDelete: [
+      async ({ id, req }) => {
+        if (req.user?.collection !== "customers") return;
+        const { totalDocs } = await req.payload.count({
+          collection: "orders",
+          overrideAccess: true,
+          req,
+          where: { design: { equals: id } },
+        });
+        if (totalDocs)
+          throw new APIError("Este diseño ya tiene un pedido y no se puede eliminar.", 409);
+      },
+    ],
   },
   labels: {
     plural: "Diseños aprobados",

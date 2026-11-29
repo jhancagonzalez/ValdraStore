@@ -70,6 +70,10 @@ export const SiteHeader = ({ isAdmin, isCustomer }: SiteHeaderProps) => {
     { href: "/personalizar", label: "Personalizador" },
     ...(isCustomer ? [{ href: "/pedidos", label: "Pedidos" }] : []),
   ];
+  const menuLinks = [
+    ...navLinks.filter(({ href }) => href !== "/personalizar"),
+    ...(isCustomer ? [{ href: "/mis-disenos", label: "Mis diseños aprobados" }] : []),
+  ];
 
   const isActive = (href: string) => {
     if (href === "/") {
@@ -160,7 +164,7 @@ export const SiteHeader = ({ isAdmin, isCustomer }: SiteHeaderProps) => {
       {menuOpen ? (
         <div id="site-menu" ref={menuPanelRef} className="site-menu">
           <nav aria-label="Menú principal">
-            {navLinks.map((link) => (
+            {menuLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}

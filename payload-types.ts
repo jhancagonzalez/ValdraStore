@@ -255,7 +255,7 @@ export interface Customer {
   collection: 'customers';
 }
 /**
- * Pedidos de prendas personalizadas. Busca por número, prenda, talla o color y filtra por estado desde «Filtros». El cliente, el precio y las instantáneas se fijan en servidor.
+ * Pedidos de catálogo y prendas personalizadas. Busca por número, prenda, talla o color y filtra por estado desde «Filtros».
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "orders".
@@ -273,7 +273,8 @@ export interface Order {
   /**
    * Diseño aprobado que se va a producir. Debe pertenecer al cliente.
    */
-  design: number | ApprovedDesign;
+  design?: (number | null) | ApprovedDesign;
+  catalogProductId?: number | null;
   /**
    * Cantidad de unidades entre 1 y 10. Descuenta stock.
    */
@@ -289,6 +290,10 @@ export interface Order {
    * Solo el administrador puede cambiarlo.
    */
   status: 'pendiente' | 'en_produccion' | 'lista' | 'entregada' | 'cancelada';
+  /**
+   * Obligatorio al cancelar. El cliente verá este mensaje en Mis pedidos.
+   */
+  cancellationReason?: string | null;
   source?: ('customer' | 'admin') | null;
   createdBy?: (number | null) | Admin;
   stockRestored?: boolean | null;
@@ -317,9 +322,6 @@ export interface ApprovedDesign {
   colorLabel: string;
   size: string;
   idea: string;
-  /**
-   * Imagen final en data URL. Solo la ven el cliente propietario y los administradores.
-   */
   image: string;
   approvedAt: string;
   /**
@@ -425,6 +427,10 @@ export interface Product {
    */
   category: number | Category;
   material: string;
+  /**
+   * Deja el campo vacío para stock ilimitado. Escribe 0 para marcar la prenda como agotada.
+   */
+  catalogStock?: number | null;
   enableVariants?: boolean | null;
   variantTypes?: (number | VariantType)[] | null;
   variants?: {
@@ -800,6 +806,7 @@ export interface OrdersSelect<T extends boolean = true> {
   orderNumber?: T;
   customer?: T;
   design?: T;
+  catalogProductId?: T;
   quantity?: T;
   garmentBase?: T;
   garmentLabel?: T;
@@ -809,6 +816,7 @@ export interface OrdersSelect<T extends boolean = true> {
   unitPrice?: T;
   total?: T;
   status?: T;
+  cancellationReason?: T;
   source?: T;
   createdBy?: T;
   stockRestored?: T;
@@ -890,6 +898,7 @@ export interface ProductsSelect<T extends boolean = true> {
   designs?: T;
   category?: T;
   material?: T;
+  catalogStock?: T;
   enableVariants?: T;
   variantTypes?: T;
   variants?: T;

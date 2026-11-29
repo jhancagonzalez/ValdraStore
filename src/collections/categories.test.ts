@@ -19,14 +19,15 @@ describe("categories access", () => {
     expect(read({ collection: "customers", id: 4 })).toEqual(onlyActive);
   });
 
-  it("solo el administrador crea y edita; nadie elimina", () => {
+  it("solo el administrador crea, edita y elimina", () => {
     const customer = { req: { user: { collection: "customers", id: 4 } } } as unknown as AccessArgs;
     expect(Categories.access?.create?.(customer)).toBe(false);
     expect(Categories.access?.update?.(customer)).toBe(false);
+    expect(Categories.access?.delete?.(customer)).toBe(false);
     const admin = {
       req: { user: { collection: "admins", role: "admin" } },
     } as unknown as AccessArgs;
-    expect(Categories.access?.delete?.(admin)).toBe(false);
+    expect(Categories.access?.delete?.(admin)).toBe(true);
   });
 });
 
