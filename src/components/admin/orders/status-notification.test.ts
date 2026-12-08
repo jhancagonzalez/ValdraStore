@@ -3,14 +3,19 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { StatusNotificationButton } from "./StatusNotificationButton";
 
-const state = vi.hoisted(() => ({ id: 12 as number | undefined, modified: false, processing: false }));
+const state = vi.hoisted(() => ({
+  id: 12 as number | undefined,
+  modified: false,
+  processing: false,
+}));
 vi.mock("@payloadcms/ui", () => ({
   useDocumentInfo: () => ({ id: state.id, data: { updatedAt: "2026-12-08T12:00:00.000Z" } }),
   useFormModified: () => state.modified,
   useFormProcessing: () => state.processing,
 }));
 
-const render = () => renderToStaticMarkup(createElement(StatusNotificationButton, { apiRoute: "/api" }));
+const render = () =>
+  renderToStaticMarkup(createElement(StatusNotificationButton, { apiRoute: "/api" }));
 
 describe("HU-28: preparación desde el formulario", () => {
   beforeEach(() => Object.assign(state, { id: 12, modified: false, processing: false }));
