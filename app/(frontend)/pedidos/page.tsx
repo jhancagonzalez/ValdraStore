@@ -7,6 +7,7 @@ import { formatCop } from "@/lib/format";
 import { isOrderNumber } from "@/lib/orders/order-number";
 import { canTransitionOrderStatus, isOrderStatus, type OrderStatus } from "@/lib/orders/status";
 import { getPayloadClient } from "@/lib/payload";
+import { buildWhatsAppOrderUrl } from "@/lib/whatsapp";
 import type { Order } from "../../../payload-types";
 import { CancelOrderButton } from "./cancel-order-button";
 import { OrderProgress, OrderStatusBadge } from "./order-status";
@@ -170,6 +171,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
     lookedUpOrder !== null &&
     isOrderStatus(lookedUpOrder.status) &&
     canTransitionOrderStatus(lookedUpOrder.status, "cancelada");
+  const whatsappUrl = lookedUpOrder ? buildWhatsAppOrderUrl(lookedUpOrder) : null;
 
   return (
     <main className="page orders-page">
@@ -249,6 +251,16 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           </dl>
 
           <div className="order-detail-actions">
+            {whatsappUrl ? (
+              <a
+                className="button button-primary"
+                href={whatsappUrl}
+                rel="noreferrer"
+                target="_blank"
+              >
+                Consultar por WhatsApp
+              </a>
+            ) : null}
             {canCancel ? (
               <CancelOrderButton orderNumber={lookedUpNumber} />
             ) : (
