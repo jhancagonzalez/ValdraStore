@@ -15,7 +15,7 @@ export function DeleteDesignButton({ id }: { id: number }) {
         }
       }}
     >
-      <button type="submit" className="button button-secondary" disabled={pending}>
+      <button type="submit" className="design-card-link" disabled={pending}>
         {pending ? "Eliminando…" : "Eliminar diseño"}
       </button>
       {error ? (
