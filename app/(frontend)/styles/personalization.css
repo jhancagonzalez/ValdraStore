@@ -1212,6 +1212,89 @@
   text-underline-offset: 0.4em;
 }
 
+/* Ideas de diseño sugeridas (HU-31) */
+
+.design-ideas {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper-soft);
+}
+
+.design-ideas-head {
+  display: grid;
+  gap: 4px;
+}
+
+.design-ideas-head h3 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.design-ideas-head .form-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.design-ideas-occasions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.design-ideas-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.design-ideas-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.design-idea {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--paper);
+  transition: border-color var(--dur-fast) ease;
+}
+
+.design-idea p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.design-idea[data-used="true"] {
+  border-color: var(--ink);
+}
+
+.design-idea .design-text-action {
+  white-space: nowrap;
+}
+
 /* Avisos y progreso */
 
 .design-notice {
@@ -1908,6 +1991,16 @@
     gap: 4px;
   }
 
+  .design-idea {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 14px 4px;
+  }
+
+  .design-idea .design-text-action {
+    justify-self: start;
+    padding: 0;
+  }
+
   .design-result-compare {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1945,6 +2038,7 @@
   .design-back svg,
   .design-form textarea,
   .design-text-action,
+  .design-idea,
   .design-prompt-details summary .design-summary-icon,
   .auth-dialog-dismiss {
     transition: none;

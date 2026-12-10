@@ -4,6 +4,7 @@ import type { MockupBase, MockupSize } from "@/lib/mockup-bases";
 import type { MockupSelection } from "@/lib/mockup-selection";
 import type { ProposalVersion } from "@/lib/proposal-history";
 import { StatusMark } from "../_components/status-mark";
+import { DesignIdeas } from "./design-ideas";
 import { DesignNotice, type DesignNoticeAction } from "./design-notice";
 import { DesignZonePicker } from "./design-zone-picker";
 import { type FormIssue, IDEA_MAX_LENGTH } from "./personalization-config";
@@ -42,6 +43,18 @@ type DesignFormProps = {
   selectedSize: MockupSize | null;
   selection: MockupSelection | null;
   selectionZone: string | null;
+};
+
+/** Lleva el foco al campo de la idea con el cursor al final, para seguir editando. */
+const focusIdea = (ideaRef: RefObject<HTMLTextAreaElement | null>) => {
+  window.requestAnimationFrame(() => {
+    const field = ideaRef.current;
+
+    if (field) {
+      field.focus();
+      field.setSelectionRange(field.value.length, field.value.length);
+    }
+  });
 };
 
 /** Paso 2: describir la idea, marcar la zona de cambio y generar la propuesta. */
@@ -158,6 +171,17 @@ export const DesignForm = ({
       </header>
 
       <form className="design-form" ref={formRef} onSubmit={onSubmit} noValidate>
+        {previousImage ? null : (
+          <DesignIdeas
+            disabled={generating}
+            onUseIdea={(suggestion) => {
+              onChangeIdea(suggestion);
+              focusIdea(ideaRef);
+            }}
+            onWriteOwnIdea={() => focusIdea(ideaRef)}
+          />
+        )}
+
         <div className="design-prompt-box">
           <label htmlFor="design-idea">
             {previousImage
