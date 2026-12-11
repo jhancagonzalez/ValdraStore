@@ -9,6 +9,9 @@ const state = vi.hoisted(() => ({
   processing: false,
 }));
 vi.mock("@payloadcms/ui", () => ({
+  Banner: ({ children }: { children?: unknown }) => createElement("div", null, children as never),
+  Button: ({ children, disabled }: { children?: unknown; disabled?: boolean }) =>
+    createElement("button", { disabled, type: "button" }, children as never),
   useDocumentInfo: () => ({ id: state.id, data: { updatedAt: "2026-12-08T12:00:00.000Z" } }),
   useFormModified: () => state.modified,
   useFormProcessing: () => state.processing,
@@ -22,7 +25,7 @@ describe("HU-28: preparación desde el formulario", () => {
 
   it("permite preparar con el documento guardado y no abre WhatsApp automáticamente", () => {
     const html = render();
-    expect(html).toContain("Preparar aviso de estado");
+    expect(html).toContain("Preparar aviso");
     expect(html).not.toContain("disabled");
     expect(html).not.toContain("https://wa.me");
     expect(html).toContain("El envío es manual");
@@ -32,7 +35,7 @@ describe("HU-28: preparación desde el formulario", () => {
     state[key] = true;
     const html = render();
     expect(html).toContain("disabled");
-    expect(html).toContain("Guarda los cambios");
+    expect(html).toContain(state.processing ? "Guardando el pedido" : "Guarda los cambios");
     expect(html).not.toContain("https://wa.me");
   });
 

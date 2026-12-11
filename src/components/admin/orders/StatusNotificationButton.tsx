@@ -1,8 +1,15 @@
 "use client";
 
-import { useDocumentInfo, useFormModified, useFormProcessing } from "@payloadcms/ui";
+import {
+  Banner,
+  Button,
+  useDocumentInfo,
+  useFormModified,
+  useFormProcessing,
+} from "@payloadcms/ui";
 import { useState } from "react";
 import type { StatusNotification } from "@/lib/orders/status-notification";
+import "./status-notification.css";
 
 export const StatusNotificationButton = ({ apiRoute }: { apiRoute: string }) => {
   const { id, data } = useDocumentInfo();
@@ -48,36 +55,54 @@ export const StatusNotificationButton = ({ apiRoute }: { apiRoute: string }) => 
   };
 
   return (
-    <section className="field-type" style={{ marginBlock: "20px", overflowWrap: "anywhere" }}>
-      <h3>Aviso de estado por WhatsApp</h3>
-      <p>Guarda el cambio de estado y prepara el aviso para revisarlo antes de enviarlo.</p>
-      {(!id || modified || processing) && (
-        <p>Guarda los cambios del pedido para habilitar el aviso.</p>
-      )}
-      <button
-        type="button"
-        className="btn btn--style-secondary btn--size-small"
-        disabled={blocked}
-        onClick={prepare}
-      >
-        {pending ? "Preparando aviso…" : "Preparar aviso de estado"}
-      </button>
-      {current?.error && <p role="alert">{current.error}</p>}
-      {current?.notice && (
-        <div aria-live="polite">
-          <p>Teléfono del cliente: +{current.notice.phone}</p>
-          <p>
-            <strong>Mensaje con el estado guardado:</strong>
-          </p>
-          <p>{current.notice.message}</p>
-          <a href={current.notice.url} target="_blank" rel="noopener noreferrer">
-            Abrir WhatsApp con el aviso
-          </a>
-        </div>
-      )}
-      <p>
+    <section className="valdra-notice" aria-labelledby="valdra-notice-title">
+      <header className="valdra-notice__head">
+        <h3 id="valdra-notice-title">Aviso por WhatsApp</h3>
+        <span className="valdra-notice__tag">Envío manual</span>
+      </header>
+
+      <p className="valdra-notice__hint">
+        Guarda el cambio de estado y prepara el mensaje para revisarlo antes de enviarlo.
+      </p>
+
+      {!id || modified || processing ? (
+        <p className="valdra-notice__pending-hint">
+          {processing
+            ? "Guardando el pedido…"
+            : "Guarda los cambios del pedido para habilitar el aviso."}
+        </p>
+      ) : null}
+
+      <Button buttonStyle="primary" size="small" onClick={prepare} disabled={blocked}>
+        {pending ? "Preparando aviso…" : "Preparar aviso"}
+      </Button>
+
+      <div aria-live="polite" className="valdra-notice__result">
+        {current?.error ? <Banner type="error">{current.error}</Banner> : null}
+
+        {current?.notice ? (
+          <div className="valdra-notice__card">
+            <dl className="valdra-notice__meta">
+              <dt>Teléfono</dt>
+              <dd>+{current.notice.phone}</dd>
+            </dl>
+            <p className="valdra-notice__label">Mensaje con el estado guardado</p>
+            <blockquote className="valdra-notice__message">{current.notice.message}</blockquote>
+            <a
+              className="btn btn--style-secondary btn--size-small"
+              href={current.notice.url}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Abrir WhatsApp con el aviso
+            </a>
+          </div>
+        ) : null}
+      </div>
+
+      <p className="valdra-notice__foot">
         El envío es manual: revisa el chat y pulsa Enviar en WhatsApp. Abrir el enlace no confirma
-        el envío ni la entrega. Si no abre, el estado guardado se conserva.
+        el envío ni la entrega; si no abre, el estado guardado se conserva.
       </p>
     </section>
   );

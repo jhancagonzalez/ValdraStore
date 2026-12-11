@@ -1,0 +1,113 @@
+/*
+ * Tarjeta lateral del aviso de estado (HU-28). Usa las variables del tema de
+ * Payload para acompañar el panel en claro y oscuro, sin reemplazar su diseño.
+ */
+
+.valdra-notice {
+  display: grid;
+  gap: calc(var(--base) * 0.5);
+  margin-block: calc(var(--base) * 0.75);
+  padding: calc(var(--base) * 0.75);
+  border: 1px solid var(--theme-elevation-100);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-50);
+}
+
+.valdra-notice__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--base) * 0.35);
+}
+
+.valdra-notice__head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.valdra-notice__tag {
+  padding: 2px 8px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 999px;
+  color: var(--theme-elevation-600);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.valdra-notice__hint,
+.valdra-notice__pending-hint,
+.valdra-notice__foot,
+.valdra-notice__label {
+  margin: 0;
+  color: var(--theme-elevation-600);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.valdra-notice__pending-hint {
+  color: var(--theme-warning-500, var(--theme-elevation-700));
+}
+
+.valdra-notice > .btn {
+  justify-self: start;
+  width: auto;
+}
+
+.valdra-notice__result:empty {
+  display: none;
+}
+
+.valdra-notice__card {
+  display: grid;
+  gap: calc(var(--base) * 0.35);
+  margin-top: calc(var(--base) * 0.25);
+  padding: calc(var(--base) * 0.6);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-s);
+  background: var(--theme-elevation-0);
+}
+
+.valdra-notice__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--base) * 0.35);
+  margin: 0;
+}
+
+.valdra-notice__meta dt {
+  color: var(--theme-elevation-600);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.valdra-notice__meta dd {
+  margin: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.valdra-notice__message {
+  margin: 0;
+  padding: calc(var(--base) * 0.5);
+  border-left: 3px solid var(--theme-text);
+  border-radius: 0 var(--style-radius-s) var(--style-radius-s) 0;
+  background: var(--theme-elevation-50);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.valdra-notice__result .btn {
+  justify-self: start;
+}
+
+.valdra-notice__foot {
+  padding-top: calc(var(--base) * 0.35);
+  border-top: 1px solid var(--theme-elevation-100);
+}
