@@ -46,6 +46,21 @@ La selección libre añade controles para mover y cambiar el tamaño del área.
 
 ## Datos de referencia
 
+### HU-28 — discrepancia de criterios en Sprint 4 (2026-12-08)
+
+La consulta del Product Backlog de Notion confirmó a Kevin Burgos como responsable
+de HU-28 (5 puntos). Sus criterios aún dicen que el cliente recibe la actualización
+y que los fallos de envío quedan registrados. Esto discrepa de C-04 y del plan
+aprobado de Sprint 4: el administrador prepara el aviso después de guardar el estado
+y lo envía manualmente mediante `wa.me`.
+
+Se implementa ese mecanismo manual aprobado. La aplicación informa errores de
+preparación y conserva el estado guardado, pero no puede verificar envío, recepción
+ni fallos dentro de WhatsApp. **Pendiente del equipo:** alinear los criterios de Notion
+con este alcance; no marcar HU-28 como terminada por comprobar únicamente el enlace.
+La implementación y los pasos de aceptación están en
+`sprints/sprint-4/evidence/HU-28.md`.
+
 - Sprint 0: preparación de herramientas, repositorio, base de datos, arquitectura e
   integraciones; sin HU ni funcionalidad de módulos.
 - Sprint 0 va del 20 de octubre al 3 de noviembre de 2026 y corre en paralelo con el
