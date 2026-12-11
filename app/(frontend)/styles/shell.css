@@ -110,7 +110,7 @@
 
 .brand-sub {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.3em;
   text-transform: uppercase;
@@ -367,7 +367,7 @@
 
 .page-intro h1 {
   margin: 0;
-  font-size: clamp(2.7rem, 5.6vw, 4.6rem);
+  font-size: var(--font-display);
   font-weight: 600;
 }
 
@@ -408,7 +408,7 @@
 
 .not-found-copy h1 {
   margin: 0;
-  font-size: clamp(2.6rem, 5.6vw, 4.4rem);
+  font-size: var(--font-display);
   line-height: 0.98;
 }
 
@@ -433,7 +433,7 @@
 
 .auth-panel > h1 {
   margin: 0;
-  font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+  font-size: var(--font-display);
   font-weight: 600;
   line-height: 1;
 }
@@ -547,6 +547,59 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+.designs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  align-items: start;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.design-card {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.design-card h2 {
+  font-size: 1rem;
+}
+
+.design-card-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.design-card-media {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  border-radius: var(--radius-media);
+  background: var(--paper-soft);
+}
+
+.design-card-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 
 .orders-card-heading {
@@ -1326,7 +1379,7 @@
   }
 
   .brand-sub {
-    font-size: 7px;
+    font-size: 9px;
   }
 
   .site-nav {
@@ -1340,8 +1393,8 @@
   }
 
   .icon-button {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
   }
 
   .site-menu {
@@ -1403,10 +1456,6 @@
   .page {
     padding-top: 28px;
     padding-bottom: 48px;
-  }
-
-  .page-intro h1 {
-    font-size: clamp(2.4rem, 10vw, 3.4rem);
   }
 
   .not-found-page {

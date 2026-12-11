@@ -29,6 +29,7 @@
   --success-bg: #f1f7f3;
   --success-line: #c6ddcd;
 
+  --font-display: clamp(2.4rem, 4.8vw, 4rem);
   --max-width: 1280px;
   --gutter: clamp(20px, 4vw, 56px);
   --header-height: 72px;

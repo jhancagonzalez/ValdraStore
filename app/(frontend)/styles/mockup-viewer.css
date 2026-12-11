@@ -5,7 +5,7 @@
   width: 100%;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: var(--paper-soft);
   cursor: zoom-in;
   appearance: none;
@@ -73,6 +73,7 @@
   margin: 0;
   padding: 16px;
   border: 1px solid var(--danger-line);
+  border-radius: var(--radius-sm);
   background: var(--danger-bg);
   color: var(--danger);
   font-size: 13px;
@@ -107,6 +108,8 @@
   height: auto;
   max-height: 70dvh;
   object-fit: contain;
+  border-radius: var(--radius-media);
+  background: var(--paper-soft);
 }
 
 .mockup-viewer-dialog-meta {

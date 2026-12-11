@@ -68,6 +68,13 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
     getCatalogCategories(),
   ]);
 
+  const advancedFilterCount = [
+    filters.size,
+    filters.color,
+    filters.minPrice !== null,
+    filters.maxPrice !== null,
+  ].filter(Boolean).length;
+
   // Keeps search and filters in pagination links; the page number is added per link.
   const baseQuery = new URLSearchParams();
   const activeFilters: [string, string][] = [
@@ -133,7 +140,15 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
       ) : null}
 
       <details className="catalog-advanced">
-        <summary>Filtros</summary>
+        <summary>
+          Filtros
+          {advancedFilterCount ? (
+            <span className="catalog-filter-count">
+              {advancedFilterCount}
+              <span className="sr-only"> activos</span>
+            </span>
+          ) : null}
+        </summary>
         <CatalogFiltersForm
           key={`${filters.category}|${filters.q}|${filters.size}|${filters.color}|${filters.minPrice}|${filters.maxPrice}|${filters.sort}`}
           facets={products.facets}
