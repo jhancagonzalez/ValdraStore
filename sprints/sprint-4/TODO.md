@@ -26,8 +26,8 @@ Pruebas y pendientes de aceptación: [evidencia HU-28](evidence/HU-28.md).
 
 ## HU-31 · Sugerencias de ideas
 
-- [ ] Confirmar un proveedor de texto sin costo antes de habilitar solicitudes.
-- [ ] Validar tres sugerencias como mínimo, inserción editable y continuidad manual ante fallos.
+- [x] Confirmar un proveedor de texto sin costo antes de habilitar solicitudes: Cloudflare Workers AI, la misma cuenta gratuita del personalizador (Acta n.° 2). Ver [evidencia](evidence/HU-31.md).
+- [x] Validar tres sugerencias como mínimo, inserción editable y continuidad manual ante fallos. Ver [evidencia](evidence/HU-31.md).
 
 ## Cierre
 
