@@ -8,6 +8,7 @@ import {
   setOrderData,
   updateOrderStatus,
 } from "@/services/orders/order-hooks";
+import { prepareStatusNotification } from "@/services/orders/status-notification";
 
 /** Un cliente con sesión o un administrador pueden crear pedidos (D-03). */
 const canCreateOrder: Access = ({ req }) => {
@@ -60,6 +61,9 @@ export const Orders: CollectionConfig = {
     useAsTitle: "orderNumber",
   },
   defaultSort: "-createdAt",
+  endpoints: [
+    { path: "/:id/status-notification", method: "get", handler: prepareStatusNotification },
+  ],
   fields: [
     {
       name: "orderNumber",
@@ -182,6 +186,16 @@ export const Orders: CollectionConfig = {
       label: "Estado",
       options: statusOptions,
       required: true,
+    },
+    {
+      name: "statusNotification",
+      type: "ui",
+      admin: {
+        position: "sidebar",
+        components: {
+          Field: "@/components/admin/orders/StatusNotificationField#StatusNotificationField",
+        },
+      },
     },
     {
       name: "cancellationReason",

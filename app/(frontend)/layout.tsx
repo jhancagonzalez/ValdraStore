@@ -3,6 +3,7 @@ import { Space_Grotesk } from "next/font/google";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { getSessionUser } from "@/lib/auth";
+import { getCatalogCategories } from "@/lib/catalog";
 import { BottomNav } from "./_components/bottom-nav";
 import { RouteProgress } from "./_components/route-progress";
 import { SiteHeader } from "./_components/site-header";
@@ -27,6 +28,8 @@ const FrontendLayout = async ({ children }: { children: ReactNode }) => {
   const user = await getSessionUser();
   const isCustomer = user?.collection === "customers";
   const isAdmin = user?.collection === "admins";
+  // Solo categorías activas (HU-22); si la consulta falla, el pie se muestra sin ellas.
+  const categories = await getCatalogCategories().catch(() => []);
 
   return (
     <html lang="es" className={spaceGrotesk.variable}>
@@ -55,8 +58,11 @@ const FrontendLayout = async ({ children }: { children: ReactNode }) => {
                 <span className="footer-nav-title">Explorar</span>
                 <Link href="/catalogo">Catálogo</Link>
                 <Link href="/personalizar">Personalizador</Link>
-                <Link href="/catalogo?category=camisetas">Camisetas</Link>
-                <Link href="/catalogo?category=hoodies">Hoodies</Link>
+                {categories.map(({ name, slug }) => (
+                  <Link key={slug} href={`/catalogo?category=${encodeURIComponent(slug)}`}>
+                    {name}
+                  </Link>
+                ))}
               </nav>
               <nav className="footer-nav" aria-label="Cuenta">
                 <span className="footer-nav-title">Cuenta</span>

@@ -49,7 +49,7 @@ export default async function ApprovedDesignsPage() {
         </p>
       </header>
       {designs.length ? (
-        <ul className="orders-list">
+        <ul className="designs-grid">
           {designs.map((design) => {
             const orderNumber = ordersByDesign.get(design.id);
             const hasOrder = ordersByDesign.has(design.id);
@@ -58,21 +58,21 @@ export default async function ApprovedDesignsPage() {
               Date.parse(design.approvedAt) + retentionDays * 86_400_000,
             );
             return (
-              <li key={design.id} className="orders-card">
-                <h2>{design.garmentLabel}</h2>
-                <p>
-                  {design.colorLabel} · Talla {design.size}
-                </p>
+              <li key={design.id} className="design-card">
                 {hasPreview ? (
                   <Image
+                    className="design-card-media"
                     alt={`Diseño aprobado de ${design.garmentLabel}`}
                     src={design.image}
                     width={240}
                     height={300}
                     unoptimized
-                    style={{ display: "block", maxWidth: "100%", height: "auto", marginBlock: 12 }}
                   />
                 ) : null}
+                <h2>{design.garmentLabel}</h2>
+                <p className="design-card-meta">
+                  {design.colorLabel} · Talla {design.size}
+                </p>
                 {!hasOrder ? (
                   <p className="form-hint">
                     {retentionDate.getTime() <= Date.now()
@@ -105,7 +105,7 @@ export default async function ApprovedDesignsPage() {
                       />
                       {hasPreview ? (
                         <a
-                          className="button button-secondary"
+                          className="design-card-link"
                           href={design.image}
                           download={`diseno-${design.id}`}
                         >

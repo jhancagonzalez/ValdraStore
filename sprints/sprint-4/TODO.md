@@ -20,6 +20,10 @@ Los responsables de cada HU se consultan en Notion. Las tareas pendientes no cam
 - [ ] Añadir el aviso preparado después de guardar el cambio de estado.
 - [ ] Verificar número y estado en el mensaje; probar teléfono ausente o inválido sin perder el cambio guardado.
 
+Implementación de Kevin Burgos en `feat/HU-28-sprint-4-manual-status-notification`:
+aviso manual con estado persistido, revisión previa y control de acceso administrativo.
+Pruebas y pendientes de aceptación: [evidencia HU-28](evidence/HU-28.md).
+
 ## HU-31 · Sugerencias de ideas
 
 - [x] Confirmar un proveedor de texto sin costo antes de habilitar solicitudes: Cloudflare Workers AI, la misma cuenta gratuita del personalizador (Acta n.° 2). Ver [evidencia](evidence/HU-31.md).

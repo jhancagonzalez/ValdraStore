@@ -11,7 +11,7 @@
 }
 
 .proposal-head h1 {
-  font-size: clamp(2.8rem, 5.6vw, 4.6rem);
+  font-size: var(--font-display);
 }
 
 .proposal-head .section-subtitle {

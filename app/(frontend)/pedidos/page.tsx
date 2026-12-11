@@ -7,9 +7,11 @@ import { formatCop } from "@/lib/format";
 import { isOrderNumber } from "@/lib/orders/order-number";
 import { canTransitionOrderStatus, isOrderStatus, type OrderStatus } from "@/lib/orders/status";
 import { getPayloadClient } from "@/lib/payload";
+import { buildWhatsAppOrderMessage, getWhatsAppNumber } from "@/lib/whatsapp";
 import type { Order } from "../../../payload-types";
 import { CancelOrderButton } from "./cancel-order-button";
 import { OrderProgress, OrderStatusBadge } from "./order-status";
+import { WhatsAppShare } from "./whatsapp-share";
 
 export const metadata: Metadata = { title: "Pedidos" };
 
@@ -170,6 +172,26 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
     lookedUpOrder !== null &&
     isOrderStatus(lookedUpOrder.status) &&
     canTransitionOrderStatus(lookedUpOrder.status, "cancelada");
+  const whatsappNumber = lookedUpOrder ? getWhatsAppNumber() : null;
+  // Solo el texto de la idea: la imagen del diseño es privada y no se comparte (HU-27).
+  const designDescription =
+    whatsappNumber && typeof lookedUpOrder?.design === "number"
+      ? (
+          await payload.find({
+            collection: "approved-designs",
+            depth: 0,
+            limit: 1,
+            pagination: false,
+            overrideAccess: false,
+            select: { idea: true },
+            user: customer,
+            where: {
+              id: { equals: lookedUpOrder.design },
+              customer: { equals: customer.id },
+            },
+          })
+        ).docs[0]?.idea
+      : null;
 
   return (
     <main className="page orders-page">
@@ -249,6 +271,13 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           </dl>
 
           <div className="order-detail-actions">
+            {whatsappNumber ? (
+              <WhatsAppShare
+                defaultMessage={buildWhatsAppOrderMessage({ ...lookedUpOrder, designDescription })}
+                number={whatsappNumber}
+                orderNumber={lookedUpNumber}
+              />
+            ) : null}
             {canCancel ? (
               <CancelOrderButton orderNumber={lookedUpNumber} />
             ) : (
@@ -343,9 +372,20 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
             </div>
           )}
           {orders?.hasPrevPage || orders?.hasNextPage ? (
-            <nav className="order-detail-actions" aria-label="Páginas de pedidos">
-              {orders.hasPrevPage ? <Link href={listHref(page - 1)}>Anterior</Link> : null}
-              {orders.hasNextPage ? <Link href={listHref(page + 1)}>Siguiente</Link> : null}
+            <nav className="pagination" aria-label="Páginas de pedidos">
+              {orders.hasPrevPage ? (
+                <Link className="button button-secondary" href={listHref(page - 1)}>
+                  Anterior
+                </Link>
+              ) : null}
+              <span className="page-status">
+                Página {orders.page} de {orders.totalPages}
+              </span>
+              {orders.hasNextPage ? (
+                <Link className="button button-secondary" href={listHref(page + 1)}>
+                  Siguiente
+                </Link>
+              ) : null}
             </nav>
           ) : null}
         </section>
