@@ -15,11 +15,6 @@ export default function OrdersLoading() {
       <section className="orders-card" aria-hidden="true">
         <Skeleton style={{ width: 220, height: 28 }} />
         <Skeleton style={{ width: "min(560px, 100%)", height: 48 }} />
-        <Skeleton style={{ width: 160, height: 48, borderRadius: 999 }} />
-      </section>
-
-      <section className="orders-card" aria-hidden="true">
-        <Skeleton style={{ width: 200, height: 28 }} />
         {[0, 1, 2].map((card) => (
           <Skeleton key={card} style={{ width: "100%", height: 116, borderRadius: 20 }} />
         ))}

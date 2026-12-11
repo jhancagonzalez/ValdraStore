@@ -33,6 +33,7 @@ export const ProductCard = ({ catalogPage = 1, preload = false, product }: Produ
               <ProductImage src={hoverImage.url} alt="" sizes="260px" />
             </span>
           ) : null}
+          {product.catalogStock === 0 ? <span className="product-card-badge">Agotada</span> : null}
           <span className="product-card-cta" aria-hidden="true">
             Ver prenda <span>→</span>
           </span>
@@ -40,7 +41,6 @@ export const ProductCard = ({ catalogPage = 1, preload = false, product }: Produ
         <span className="product-info">
           <span className="product-category">{visibleCategoryOf(product)?.name}</span>
           <span className="product-name">{product.title}</span>
-          {product.catalogStock === 0 ? <span className="form-error">Prenda agotada</span> : null}
           {price ? <span className="product-price">{price}</span> : null}
         </span>
       </Link>
