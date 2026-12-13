@@ -11,7 +11,6 @@
   margin: 0;
   padding: 13px 16px;
   border: 1px solid transparent;
-  border-left-width: 3px;
   border-radius: 12px;
   font-size: 13px;
   line-height: 1.55;
@@ -19,14 +18,12 @@
 
 .form-error {
   border-color: var(--danger-line);
-  border-left-color: var(--danger);
   background: var(--danger-bg);
   color: var(--danger);
 }
 
 .form-success {
   border-color: var(--success-line);
-  border-left-color: var(--success);
   background: var(--success-bg);
   color: var(--success);
 }
@@ -40,9 +37,9 @@
 
 .form-hint {
   margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.55;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .form-field input[aria-invalid="true"] {
@@ -73,7 +70,7 @@
 
 .password-strength-label {
   margin: 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -89,7 +86,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 12px;
   line-height: 1.4;
 }
@@ -97,7 +94,7 @@
 .password-rules li::before {
   content: "○";
   color: var(--muted-soft);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
 }
 
@@ -108,7 +105,7 @@
 .password-rules li.is-met::before {
   content: "✓";
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
 }
 
@@ -119,7 +116,7 @@
 
 .form-terms {
   margin: 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 12px;
   line-height: 1.7;
 }
@@ -136,7 +133,7 @@
 
 .form-footer {
   margin: 18px 0 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 13px;
   line-height: 1.6;
   text-align: center;

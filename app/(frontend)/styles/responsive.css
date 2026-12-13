@@ -176,8 +176,14 @@
     gap: 22px;
   }
 
-  .pagination .button {
-    flex: 1 1 auto;
+  .pagination {
+    gap: 6px;
+  }
+
+  .pagination-arrow,
+  .pagination-page {
+    min-width: 36px;
+    height: 36px;
   }
 }
 

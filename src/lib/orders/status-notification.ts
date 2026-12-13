@@ -1,14 +1,11 @@
+import { toWhatsAppPhone } from "../phone";
 import { isOrderStatus, ORDER_STATUS_LABELS } from "./status";
 
-/** Exige el indicativo explícito; no adivina el país de un número local. */
-export const normalizeNotificationPhone = (value: unknown): string | null => {
-  if (typeof value !== "string" || !/^\+[\d\s()-]+$/.test(value.trim())) return null;
-  const digits = value
-    .trim()
-    .slice(1)
-    .replace(/[\s()-]/g, "");
-  return /^[1-9]\d{7,14}$/.test(digits) ? digits : null;
-};
+/**
+ * Dígitos para wa.me con el indicativo +57. Acepta números guardados antes de
+ * normalizar el teléfono (sin «+57»), siempre que sean colombianos válidos.
+ */
+export const normalizeNotificationPhone = (value: unknown): string | null => toWhatsAppPhone(value);
 
 export const buildStatusNotification = (orderNumber: unknown, status: unknown) => {
   if (typeof orderNumber !== "string" || !/^\d{6}$/.test(orderNumber) || !isOrderStatus(status)) {
@@ -22,4 +19,13 @@ export type StatusNotification = {
   phone: string;
   updatedAt: string;
   url: string;
+};
+
+/** Tope del mensaje editable del aviso; el enlace wa.me no debe crecer de más. */
+export const MAX_NOTICE_MESSAGE_LENGTH = 1000;
+
+/** Enlace wa.me con el mensaje que el administrador revisó o editó, o `null` si está vacío. */
+export const buildNoticeUrl = (phone: string, message: string): string | null => {
+  const text = message.trim().slice(0, MAX_NOTICE_MESSAGE_LENGTH);
+  return text ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : null;
 };

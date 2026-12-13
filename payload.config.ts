@@ -5,6 +5,7 @@ import { s3Storage } from "@payloadcms/storage-s3";
 import { es } from "@payloadcms/translations/languages/es";
 import { buildConfig } from "payload";
 import { collections } from "@/collections";
+import { adminGuidesPlugin } from "@/plugins/admin-guides";
 import { ecommercePluginForCatalog } from "@/plugins/ecommerce";
 import { createEmailAdapter } from "@/services/email/mailer";
 
@@ -93,6 +94,10 @@ const catalogS3Storage = s3Storage({
 export default buildConfig({
   admin: {
     avatar: "default",
+    components: {
+      // Portada orientativa: pedidos por atender, accesos y guía de un pedido.
+      beforeDashboard: ["@/components/admin/dashboard/AdminWelcome#AdminWelcome"],
+    },
     importMap: {
       baseDir: path.resolve(dirname, "app/(payload)"),
     },
@@ -117,7 +122,7 @@ export default buildConfig({
     push: false,
   }),
   email: createEmailAdapter(),
-  plugins: [ecommercePluginForCatalog, privateS3Storage, catalogS3Storage],
+  plugins: [ecommercePluginForCatalog, privateS3Storage, catalogS3Storage, adminGuidesPlugin],
   secret: requiredEnvironmentVariable("PAYLOAD_SECRET"),
   serverURL: serverOrigin,
   // Payload only validates Origin against `csrf`; without it the cookie strategy

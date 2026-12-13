@@ -1,0 +1,83 @@
+/*
+ * Tema del panel de Valdra Store. Solo suaviza la forma de los botones y las
+ * transiciones para que se parezcan a los de la tienda (bordes redondeados,
+ * peso medio, respuesta al pasar el cursor). Colores y comportamiento siguen
+ * siendo los de Payload, incluidos los modos claro y oscuro.
+ */
+
+.btn--style-primary,
+.btn--style-secondary,
+.btn--style-pill {
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    color 160ms ease;
+}
+
+.btn--style-primary:not(.btn--disabled):hover,
+.btn--style-secondary:not(.btn--disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.45);
+}
+
+.btn--style-primary:not(.btn--disabled):active,
+.btn--style-secondary:not(.btn--disabled):active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+/*
+ * Botones pequeños un poco más cómodos de pulsar. Payload los muestra como
+ * inline-block; con altura mínima el texto quedaba arriba, así que se centran
+ * con flex (como «Crear» en las listas).
+ */
+.btn--size-small {
+  --btn-padding-inline-start: calc(var(--base) * 0.6);
+  --btn-padding-inline-end: calc(var(--base) * 0.6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+}
+
+.btn--disabled {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn--style-primary,
+  .btn--style-secondary,
+  .btn--style-pill {
+    transition: none;
+  }
+
+  .btn--style-primary:not(.btn--disabled):hover,
+  .btn--style-secondary:not(.btn--disabled):hover {
+    transform: none;
+  }
+}
+
+/*
+ * Botones secundarios dentro de las tarjetas del pedido (archivos para
+ * producción y aviso por WhatsApp): fondo sólido en vez de solo borde, para que
+ * se lean como botones sobre el fondo de la tarjeta. En modo oscuro el fondo es
+ * casi negro; en modo claro, blanco.
+ */
+.valdra-design-files .btn--style-secondary,
+.valdra-notice .btn--style-secondary {
+  --bg-color: var(--theme-elevation-0);
+  --hover-bg: var(--theme-elevation-100);
+  --color: var(--theme-text);
+  --hover-color: var(--theme-text);
+  border: 1px solid var(--theme-elevation-250);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+.valdra-design-files .btn--style-secondary:hover,
+.valdra-notice .btn--style-secondary:hover {
+  border-color: var(--theme-elevation-400);
+}

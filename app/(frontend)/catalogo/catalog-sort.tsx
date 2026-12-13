@@ -9,6 +9,7 @@ type CatalogSortProps = {
 };
 
 const OPTIONS: { label: string; value: CatalogSortValue }[] = [
+  { label: "Destacados", value: "featured" },
   { label: "Más recientes", value: "newest" },
   { label: "Precio: menor a mayor", value: "price-asc" },
   { label: "Precio: mayor a menor", value: "price-desc" },
@@ -21,7 +22,7 @@ export const CatalogSort = ({ query, value }: CatalogSortProps) => {
   const change = (nextValue: CatalogSortValue) => {
     const params = new URLSearchParams(query);
 
-    if (nextValue === "newest") {
+    if (nextValue === "featured") {
       params.delete("sort");
     } else {
       params.set("sort", nextValue);

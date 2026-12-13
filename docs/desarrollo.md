@@ -7,7 +7,9 @@ historias funcionales del Sprint 1.
 
 ## Requisitos
 
-- Node.js `24.22.1` (verificado para este repositorio en `.node-version`).
+- Node.js `24.22.3`, fijado en `.node-version`, `pnpm-workspace.yaml` y `package.json`
+  (`engines` y `devEngines`). Los scripts `pnpm` usan ese runtime y lo descargan si falta,
+  aunque el Node global sea otro.
 - pnpm `11.25.0`.
 - Acceso al proyecto PostgreSQL de Supabase `pfvhzecrervwtsetspqq`.
 - Las conexiones de base de datos obtenidas desde **Supabase → Connect**. La URL

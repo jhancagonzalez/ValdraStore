@@ -5,10 +5,11 @@ import { getSessionCustomer } from "@/lib/auth";
 import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from "@/lib/contact";
 import { formatCop } from "@/lib/format";
 import { isOrderNumber } from "@/lib/orders/order-number";
-import { canTransitionOrderStatus, isOrderStatus, type OrderStatus } from "@/lib/orders/status";
+import { canCustomerCancelOrder, type OrderStatus } from "@/lib/orders/status";
 import { getPayloadClient } from "@/lib/payload";
 import { buildWhatsAppOrderMessage, getWhatsAppNumber } from "@/lib/whatsapp";
 import type { Order } from "../../../payload-types";
+import { Pagination } from "../_components/pagination";
 import { CancelOrderButton } from "./cancel-order-button";
 import { OrderProgress, OrderStatusBadge } from "./order-status";
 import { WhatsAppShare } from "./whatsapp-share";
@@ -40,6 +41,16 @@ const garmentSummary = (order: Order): string => {
 
 /** Cierre del pedido cuando ya no admite cancelación desde la cuenta. */
 const closedOrderMessage = (status: OrderStatus) => {
+  if (status === "en_produccion") {
+    return (
+      <>
+        Tu prenda ya se está elaborando, así que el pedido no se puede cancelar desde la cuenta. Si
+        necesitas ayuda, consúltanos por WhatsApp o escríbenos a{" "}
+        <a href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a>.
+      </>
+    );
+  }
+
   if (status === "lista") {
     return (
       <>
@@ -168,10 +179,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           (entry) => entry.toStatus === "cancelada" && entry.changedBy != null,
         )?.note
       : null;
-  const canCancel =
-    lookedUpOrder !== null &&
-    isOrderStatus(lookedUpOrder.status) &&
-    canTransitionOrderStatus(lookedUpOrder.status, "cancelada");
+  const canCancel = lookedUpOrder !== null && canCustomerCancelOrder(lookedUpOrder.status);
   const whatsappNumber = lookedUpOrder ? getWhatsAppNumber() : null;
   // Solo el texto de la idea: la imagen del diseño es privada y no se comparte (HU-27).
   const designDescription =
@@ -241,8 +249,9 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
             <div className="order-callout" role="note">
               <h3 className="order-callout-title">Estamos trabajando en tu prenda</h3>
               <p>
-                El equipo se conectará contigo por tu correo electrónico y te enviará la información
-                de cuándo tu prenda esté lista.
+                El equipo se contactará contigo por correo electrónico o por WhatsApp para avisarte
+                cuándo tu prenda esté lista. Puedes agregar o cambiar tu número de teléfono y tu
+                correo en <Link href="/cuenta">la configuración de tu cuenta</Link>.
               </p>
             </div>
           ) : null}
@@ -371,22 +380,13 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
               </Link>
             </div>
           )}
-          {orders?.hasPrevPage || orders?.hasNextPage ? (
-            <nav className="pagination" aria-label="Páginas de pedidos">
-              {orders.hasPrevPage ? (
-                <Link className="button button-secondary" href={listHref(page - 1)}>
-                  Anterior
-                </Link>
-              ) : null}
-              <span className="page-status">
-                Página {orders.page} de {orders.totalPages}
-              </span>
-              {orders.hasNextPage ? (
-                <Link className="button button-secondary" href={listHref(page + 1)}>
-                  Siguiente
-                </Link>
-              ) : null}
-            </nav>
+          {orders ? (
+            <Pagination
+              label="Páginas de pedidos"
+              page={orders.page ?? page}
+              totalPages={orders.totalPages}
+              hrefFor={listHref}
+            />
           ) : null}
         </section>
       )}

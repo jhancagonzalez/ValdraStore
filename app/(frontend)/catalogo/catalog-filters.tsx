@@ -16,7 +16,7 @@ export const CatalogFiltersForm = ({ facets, filters }: CatalogFiltersFormProps)
   <form className="catalog-filters" action="/catalogo" method="get">
     {filters.category ? <input type="hidden" name="category" value={filters.category} /> : null}
     {filters.q ? <input type="hidden" name="q" value={filters.q} /> : null}
-    {filters.sort !== "newest" ? <input type="hidden" name="sort" value={filters.sort} /> : null}
+    {filters.sort !== "featured" ? <input type="hidden" name="sort" value={filters.sort} /> : null}
     <div className="form-field">
       <label htmlFor="size">Talla</label>
       <select id="size" name="size" defaultValue={filters.size}>

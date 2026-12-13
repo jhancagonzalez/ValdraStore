@@ -60,8 +60,8 @@ export const deleteAccount = async (password: string): Promise<DeleteAccountStat
     return {
       message:
         activeOrders === 1
-          ? "Tienes un pedido en curso. Cancélalo desde Mis pedidos o escríbenos explicando la situación."
-          : `Tienes ${activeOrders} pedidos en curso. Cancélalos desde Mis pedidos o escríbenos explicando la situación.`,
+          ? "Tienes un pedido en curso. Si está pendiente, cancélalo desde Mis pedidos; si ya está en producción, escríbenos explicando la situación."
+          : `Tienes ${activeOrders} pedidos en curso. Cancela los pendientes desde Mis pedidos; si alguno ya está en producción, escríbenos explicando la situación.`,
       reason: "active_orders",
       status: "error",
     };

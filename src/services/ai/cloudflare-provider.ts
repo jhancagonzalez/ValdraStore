@@ -23,6 +23,12 @@ export type CloudflareAiProviderOptions = {
   accountId?: string;
   apiToken?: string;
   fetchImpl?: typeof fetch;
+  /**
+   * Campo multipart de la imagen de referencia. FLUX.2 [klein] en Workers AI
+   * solo la usa como `input_image_0` (comprobado el 2026-12-13); con
+   * `input_image` la ignoraba.
+   */
+  inputImageField?: string;
   model?: string;
   timeoutMs?: number;
 };
@@ -149,7 +155,8 @@ const parseProviderResponse = async (
     );
   }
 
-  if (rawBody.includes("flagged") || rawBody.includes("moderation")) {
+  // Solo en respuestas sin éxito: la imagen en base64 puede contener esas letras por azar.
+  if (!rawBody.includes('"success":true') && /flagged|moderation/i.test(rawBody)) {
     throw new AiProviderError("content_rejected", "El modelo rechazó el contenido.", {
       retryable: false,
     });
@@ -211,6 +218,7 @@ export const createCloudflareAiProvider = (
   const fetchImpl = options.fetchImpl ?? fetch;
   const model = options.model ?? CLOUDFLARE_DEFAULT_MODEL;
   const timeoutMs = options.timeoutMs ?? CLOUDFLARE_DEFAULT_TIMEOUT_MS;
+  const inputImageField = options.inputImageField ?? "input_image_0";
 
   return {
     model,
@@ -239,7 +247,7 @@ export const createCloudflareAiProvider = (
 
       if (request.referenceImage) {
         form.append(
-          "input_image",
+          inputImageField,
           new Blob([toArrayBuffer(request.referenceImage.bytes)], {
             type: request.referenceImage.mimeType,
           }),

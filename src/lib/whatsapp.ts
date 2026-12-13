@@ -69,3 +69,12 @@ export const buildWhatsAppOrderUrl = (order: WhatsAppOrderSummary): string | nul
   const number = getWhatsAppNumber();
   return number ? buildWhatsAppUrl(number, buildWhatsAppOrderMessage(order)) : null;
 };
+
+/** Mensaje inicial del contacto general (pie de página y términos). */
+export const WHATSAPP_CONTACT_MESSAGE = "Hola, Valdra Store. Tengo una consulta.";
+
+/** Enlace de contacto general por WhatsApp, o `null` si el número no está configurado. */
+export const getWhatsAppContact = (): { href: string } | null => {
+  const number = getWhatsAppNumber();
+  return number ? { href: buildWhatsAppUrl(number, WHATSAPP_CONTACT_MESSAGE) } : null;
+};

@@ -11,6 +11,8 @@
   --ink-soft: #333333;
   --muted: #6b6b6b;
   --muted-soft: #8a8a8a;
+  /* Texto secundario legible (7,5:1 sobre blanco); el catálogo conserva --muted. */
+  --text-muted: #555555;
 
   --line: #e6e6e6;
   --line-strong: #8a8a8a;
@@ -168,9 +170,9 @@ p {
   align-items: center;
   gap: 12px;
   margin: 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.2em;
   line-height: 1.4;

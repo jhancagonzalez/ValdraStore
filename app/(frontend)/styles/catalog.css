@@ -387,19 +387,39 @@
   outline-offset: 5px;
 }
 
-.product-card-badge {
+/* Prenda agotada: tarjeta en gris, sin enlace ni efectos de hover. */
+.product-card[data-soldout="true"] {
+  cursor: not-allowed;
+  background: var(--paper-soft);
+}
+
+.product-card[data-soldout="true"]:hover {
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+.product-card[data-soldout="true"] .product-image img {
+  filter: grayscale(1);
+  opacity: 0.45;
+  transform: none;
+}
+
+.product-card-soldout {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  inset: 50% auto auto 50%;
   z-index: 2;
-  padding: 5px 11px;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 10px;
+  background: rgb(255 255 255 / 0.88);
+  color: var(--ink-soft);
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  backdrop-filter: blur(4px);
 }
 
 .product-card-cta {
@@ -478,22 +498,71 @@
   white-space: nowrap;
 }
 
+.product-card[data-soldout="true"] .product-name,
+.product-card[data-soldout="true"] .product-price {
+  color: var(--muted);
+  text-decoration: none;
+}
+
 .pagination {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px 24px;
+  gap: 10px;
   margin-top: clamp(48px, 6vw, 72px);
   padding-top: 24px;
   border-top: 1px solid var(--line);
 }
 
-.pagination .page-status {
+.pagination-pages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pagination-arrow,
+.pagination-page {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition:
+    border-color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+
+a.pagination-arrow:hover,
+a.pagination-page:hover {
+  border-color: var(--line-strong);
+}
+
+.pagination-page[aria-current="page"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.pagination-arrow[data-disabled] {
+  color: var(--muted-soft);
+  background: var(--paper-soft);
+}
+
+.pagination-gap {
+  min-width: 20px;
   color: var(--muted);
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  text-align: center;
 }
 
 /* Detalle de producto */
@@ -726,6 +795,51 @@
 .detail-personalize .button {
   justify-self: start;
   min-height: 44px;
+}
+
+/* Detalle de una prenda agotada */
+.product-detail[data-soldout] .product-gallery img {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.product-detail[data-soldout] h1 {
+  color: var(--muted);
+}
+
+.detail-soldout {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-soft);
+}
+
+.detail-soldout-tag {
+  padding: 5px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.detail-soldout-title {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.detail-soldout-text {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
 }
 
 .detail-back {

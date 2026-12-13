@@ -36,7 +36,7 @@ async function generate(name, prompt, reference) {
   const form = new FormData();
   form.append("prompt", prompt);
   if (reference) {
-    form.append("input_image", new Blob([reference], { type: "image/png" }), "reference.png");
+    form.append("input_image_0", new Blob([reference], { type: "image/png" }), "reference.png");
   }
   const started = Date.now();
   console.log(`Generando ${name} con datos sintéticos; un intento.`);

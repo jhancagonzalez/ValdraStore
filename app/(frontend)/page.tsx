@@ -44,7 +44,7 @@ const emptyFilters = {
   minPrice: null,
   q: "",
   size: "",
-  sort: "newest" as const,
+  sort: "featured" as const,
 };
 
 export default async function HomePage() {

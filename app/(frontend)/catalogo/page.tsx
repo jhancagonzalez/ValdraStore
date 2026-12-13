@@ -7,6 +7,7 @@ import {
   getPublishedProducts,
 } from "@/lib/catalog";
 import { CategoryPills } from "../_components/category-pills";
+import { Pagination } from "../_components/pagination";
 import { ProductCard } from "../_components/product-card";
 import { CatalogFiltersForm } from "./catalog-filters";
 import { CatalogScrollMemory } from "./catalog-scroll-memory";
@@ -43,7 +44,9 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
   const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
   const sortParam = firstValue(params.sort);
   const sort: CatalogSort =
-    sortParam === "price-asc" || sortParam === "price-desc" ? sortParam : "newest";
+    sortParam === "price-asc" || sortParam === "price-desc" || sortParam === "newest"
+      ? sortParam
+      : "featured";
 
   const filters: CatalogFilters = {
     category: firstValue(params.category),
@@ -84,7 +87,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
     ["color", filters.color],
     ["min", filters.minPrice?.toString() ?? ""],
     ["max", filters.maxPrice?.toString() ?? ""],
-    ["sort", filters.sort === "newest" ? "" : filters.sort],
+    ["sort", filters.sort === "featured" ? "" : filters.sort],
   ];
   for (const [key, value] of activeFilters) {
     if (value) {
@@ -183,23 +186,12 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
           </ul>
         )}
 
-        {products.totalPages > 1 ? (
-          <nav className="pagination" aria-label="Paginación del catálogo">
-            {products.hasPrevPage ? (
-              <Link className="button button-secondary" href={pageHref(products.page - 1)}>
-                Anterior
-              </Link>
-            ) : null}
-            <span className="page-status">
-              Página {products.page} de {products.totalPages}
-            </span>
-            {products.hasNextPage ? (
-              <Link className="button button-secondary" href={pageHref(products.page + 1)}>
-                Siguiente
-              </Link>
-            ) : null}
-          </nav>
-        ) : null}
+        <Pagination
+          label="Páginas del catálogo"
+          page={products.page}
+          totalPages={products.totalPages}
+          hrefFor={pageHref}
+        />
       </div>
     </main>
   );

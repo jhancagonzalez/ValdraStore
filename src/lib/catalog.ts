@@ -3,14 +3,24 @@ import type { Where } from "payload";
 import { visibleCategoryOf } from "@/lib/categories";
 import { getPayloadClient } from "@/lib/payload";
 import type { Product, Variant, VariantOption } from "../../payload-types";
+import { mixByCategory } from "./catalog-mix";
+import {
+  type DisplayPrice,
+  getDisplayPrice,
+  orderablePrices,
+  type PricedItem,
+} from "./catalog-price";
 import { hasVisibleDesigns } from "./design-visibility";
 
 export const CATALOG_PAGE_SIZE = 12;
 
+/** Prenda del listado con el precio que se puede pedir (mínimo de sus variantes). */
+export type CatalogProduct = Product & { displayPrice: DisplayPrice | null };
+
 /** A category as the storefront lists it: `slug` goes in the URL, `name` on screen. */
 export type CatalogCategory = { name: string; slug: string };
 
-export type CatalogSort = "newest" | "price-asc" | "price-desc";
+export type CatalogSort = "featured" | "newest" | "price-asc" | "price-desc";
 
 export type CatalogFilters = {
   category: string;
@@ -31,9 +41,9 @@ export type CatalogFacets = {
 export const normalizeText = (value: string): string =>
   value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
-type ProductAttributes = { colors: string[]; prices: number[]; sizes: string[] };
+type ProductAttributes = { colors: string[]; sizes: string[]; variants: PricedItem[] };
 
-const emptyAttributes = (): ProductAttributes => ({ colors: [], prices: [], sizes: [] });
+const emptyAttributes = (): ProductAttributes => ({ colors: [], sizes: [], variants: [] });
 
 const getVariantTypeKind = (variantType: VariantOption["variantType"]) => {
   if (typeof variantType !== "object") {
@@ -49,15 +59,13 @@ const getVariantTypeKind = (variantType: VariantOption["variantType"]) => {
   return null;
 };
 
-/** Groups the sizes, colors and prices of every variant by product id (HU-10). */
+/** Groups the sizes, colors and priced variants of every product by id (HU-10). */
 const groupVariantAttributes = (variants: Variant[]) => {
   const byProduct = new Map<number, ProductAttributes>();
   for (const variant of variants) {
     const productId = typeof variant.product === "object" ? variant.product.id : variant.product;
     const attributes = byProduct.get(productId) ?? emptyAttributes();
-    if (typeof variant.priceInCOP === "number") {
-      attributes.prices.push(variant.priceInCOP);
-    }
+    attributes.variants.push(variant);
     for (const option of variant.options ?? []) {
       if (typeof option !== "object") {
         continue;
@@ -125,9 +133,8 @@ const matchesFilters = (
     return false;
   }
   if (filters.minPrice !== null || filters.maxPrice !== null) {
-    const prices = [product.priceInCOP, ...attributes.prices].filter(
-      (price): price is number => typeof price === "number",
-    );
+    // Mismos precios que se pueden pedir y que muestra la tarjeta.
+    const prices = orderablePrices(product, attributes.variants);
     const inRange = prices.some(
       (price) =>
         (filters.minPrice === null || price >= filters.minPrice) &&
@@ -226,14 +233,16 @@ export const getPublishedProducts = async (page: number, filters: CatalogFilters
   const matching = products.filter((product) =>
     matchesFilters(product, attributesOf(product), filters),
   );
-  const sorted = [...matching];
+  // «Destacados» (predeterminado) mezcla las categorías; los demás órdenes no.
+  const sorted =
+    filters.sort === "featured"
+      ? mixByCategory(matching, (product) => visibleCategoryOf(product)?.slug ?? "")
+      : [...matching];
   if (filters.sort === "price-asc" || filters.sort === "price-desc") {
     const direction = filters.sort === "price-asc" ? 1 : -1;
     const comparablePrice = (product: Product) => {
-      const prices = [product.priceInCOP, ...attributesOf(product).prices].filter(
-        (price): price is number => typeof price === "number",
-      );
-      return prices.length > 0 ? Math.min(...prices) : Number.POSITIVE_INFINITY;
+      const price = getDisplayPrice(product, attributesOf(product).variants);
+      return price ? price.amount : Number.POSITIVE_INFINITY;
     };
 
     sorted.sort((a, b) => {
@@ -253,7 +262,12 @@ export const getPublishedProducts = async (page: number, filters: CatalogFilters
   const start = (currentPage - 1) * CATALOG_PAGE_SIZE;
 
   return {
-    docs: sorted.slice(start, start + CATALOG_PAGE_SIZE),
+    docs: sorted.slice(start, start + CATALOG_PAGE_SIZE).map(
+      (product): CatalogProduct => ({
+        ...product,
+        displayPrice: getDisplayPrice(product, attributesOf(product).variants),
+      }),
+    ),
     facets,
     hasNextPage: currentPage < totalPages,
     hasPrevPage: currentPage > 1,

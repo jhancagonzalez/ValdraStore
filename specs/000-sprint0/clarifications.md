@@ -61,6 +61,81 @@ con este alcance; no marcar HU-28 como terminada por comprobar únicamente el en
 La implementación y los pasos de aceptación están en
 `sprints/sprint-4/evidence/HU-28.md`.
 
+### HU-28 — envío manual documentado; HU-29 — sin despliegue (2026-12-11)
+
+- **HU-28.** Por decisión del usuario del 2026-12-11, los criterios de Notion no se
+  modifican; la diferencia queda documentada aquí. El aviso se hizo **de forma manual**
+  porque no se pudo automatizar: enviar mensajes sin intervención exige la API de
+  WhatsApp Business, prohibida mientras no se aprueben alcance y costo (C-04). Por eso
+  el cliente no recibe el aviso automáticamente: el administrador guarda el estado,
+  prepara el enlace `wa.me` y pulsa Enviar en WhatsApp. El envío, la entrega y los
+  fallos ocurren dentro de WhatsApp y la aplicación no puede registrarlos; sí informa
+  los errores al preparar el aviso y conserva el estado guardado.
+- **Teléfono del cliente.** El usuario aprobó el 2026-12-11 que el teléfono sea de
+  Colombia: 10 dígitos (móvil que empieza por 3 o fijo por 60), con el +57 agregado
+  automáticamente si el cliente no lo escribe. Se guarda como `+57 XXX XXX XXXX`; los
+  números guardados antes sin indicativo también sirven para el aviso. No se aceptan
+  números de otros países ni longitudes distintas.
+- **Cancelación por el cliente (ajusta D-05 y D-21 del Sprint 3).** El usuario decidió el
+  2026-12-11 que el cliente solo puede cancelar pedidos `pendiente`; desde
+  `en_produccion` la prenda ya se está elaborando y el detalle le indica que consulte por
+  WhatsApp o correo. El administrador conserva la cancelación desde `en_produccion`. La
+  regla se aplica en la interfaz, en la acción de cancelar y en el hook del servidor.
+- **Diseño por separado para el administrador (acta del Sprint 3).** Según el usuario, en
+  el acta del cierre del Sprint 3 el dueño de Valdra Store pidió que al administrador le
+  llegue, además de la prenda con el diseño, el diseño solo, para descargarlo y producirlo
+  más fácil. El texto del acta no está en el repositorio; se registra con la fecha en que
+  el usuario lo informó (2026-12-11). La IA devuelve la prenda completa y no existe un
+  archivo aparte con el diseño, así que el usuario eligió el **recorte automático**: en el
+  panel, el pedido ofrece tres PNG generados al momento —diseño sin fondo, recorte
+  rectangular con el color de la prenda y prenda con diseño—, sin IA, sin costo, sin
+  migración y sin enviar la imagen a servicios externos. Límites conocidos: el recorte
+  sin fondo depende de separar el estampado del color de la tela; en telas con pliegues
+  marcados puede dejar restos y las partes del diseño del mismo tono que la prenda (por
+  ejemplo, rojo oscuro sobre rojo) quedan transparentes. La resolución es la del mockup
+  (1024 px). Se descartó generar el diseño aislado con IA (cuota, posible diferencia con
+  lo aprobado y C-17 pendiente) y rehacer el flujo para generar primero el diseño (no
+  alcanza antes del 15 de diciembre).
+- **Arte limpio con IA (2026-12-13, reemplaza el recorte automático como fuente principal).**
+  El usuario consideró que el recorte automático no sirve para producción y eligió «IA al
+  aprobar»; el mismo día cambió a **generarlo solo desde el panel**, para no cargar al
+  cliente ni gastar cuota en cada aprobación. Cuando el administrador pulsa «Generar arte
+  limpio con IA» en el pedido (con estado de carga), el servidor recorta la zona del estampado del mockup, la amplía a 1024 px y pide a FLUX.2 [klein] en
+  la misma cuenta gratuita de Cloudflare que lo redibuje plano sobre un fondo liso del color
+  de la tela; luego se quita ese fondo. Se guarda en `approved_designs.artwork` (migración
+  `20261213_120000_approved_design_artwork`, aplicada el 2026-12-13 por pedido del usuario;
+  RLS activo y sin privilegios para `anon`, `authenticated` ni `service_role`). Si falla, el
+  panel muestra el error, permite reintentar y usa el recorte automático mientras tanto. El
+  arte es una reinterpretación de la IA: hay que compararlo con el mockup antes de imprimir.
+  Se envía a Cloudflare el mockup aprobado (generado por el mismo proveedor); C-17 sigue
+  pendiente.
+- **Hallazgo: campo de imagen de FLUX.2 [klein] (2026-12-13).** Workers AI solo usa la
+  imagen de referencia si el campo multipart se llama `input_image_0`; con `input_image`
+  la ignoraba. El personalizador (HU-14) enviaba `input_image`, así que sus mockups salían
+  solo del texto. El usuario aprobó corregirlo el 2026-12-13: la ruta del personalizador y
+  el adaptador ahora usan `input_image_0`. Con dos propuestas reales (camiseta negra y
+  hoodie beige) la prenda se conserva igual a la foto base y solo se agrega el estampado.
+- **Camisetas de Crítico en el catálogo (2026-12-12).** El usuario informó que Crítico
+  (critico.com.co) es la marca con la que trabaja el proyecto y pidió traer sus
+  estampados. Se cargaron 10 camisetas publicadas en «Camisetas»: 50 Cent, Aventura,
+  Billie Eilish, Canserbero, Chayanne, Tupac Shakur, Lionel Messi, Millonarios FC,
+  Breaking Bad y Pulp Fiction. Cada una tiene solo la foto plana con el estampado, su
+  diseño asociado, $56.000 y tallas S a XL, igual que en la tienda de Crítico. **Pendiente
+  del equipo:** dejar constancia escrita de la autorización de Crítico, porque varios
+  estampados usan imágenes de artistas, deportistas, series, películas y un club.
+- **Ajustes del catálogo (2026-12-12).** A pedido del usuario se movieron a la papelera de
+  Payload (restaurables desde el panel) «Camiseta Blanca Oversize», «Camiseta Azul Noche»,
+  «Camisa Blanca de Lino» y «Camiseta 11XXPANTIA», con sus tallas; sus pedidos se conservan.
+  Se agregaron, con fotos que envió el usuario, «Hoodie Star Wars», «Hoodie Meow» y «Hoodie
+  Never Stop» ($89.900, S a XL) y «Gorra Negra Clásica» y «Gorra Blanca Clásica» ($49.900,
+  talla única). Precio y material los propuso el equipo técnico y se pueden cambiar en el
+  panel. «Star Wars» es una marca registrada de terceros.
+- **Despliegue.** Al 2026-12-11 la aplicación no está desplegada y el usuario prevé que
+  no se despliegue antes de la entrega por tiempo. La validación de HU-29 (criterio 3,
+  «entorno instalado») se hizo en el entorno local (`pnpm dev` con la base Supabase del
+  proyecto). **Pendiente del equipo:** dejar constancia de que el criterio de la DoD
+  «desplegado en el entorno correspondiente» se cumple con el entorno local.
+
 - Sprint 0: preparación de herramientas, repositorio, base de datos, arquitectura e
   integraciones; sin HU ni funcionalidad de módulos.
 - Sprint 0 va del 20 de octubre al 3 de noviembre de 2026 y corre en paralelo con el

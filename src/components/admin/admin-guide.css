@@ -1,0 +1,215 @@
+/* Bloques orientativos del panel: portada y guía del pedido. */
+.valdra-guide {
+  display: grid;
+  gap: calc(var(--base) * 0.6);
+  margin-bottom: calc(var(--base) * 1.2);
+  padding: calc(var(--base) * 1);
+  border: 1px solid var(--theme-elevation-100);
+  border-radius: var(--style-radius-l);
+  background: var(--theme-elevation-50);
+}
+
+.valdra-guide h2,
+.valdra-guide h3,
+.valdra-guide p {
+  margin: 0;
+}
+
+.valdra-guide .valdra-guide__subtitle {
+  margin-top: calc(var(--base) * 0.4);
+  font-size: 15px;
+}
+
+.valdra-welcome__head {
+  display: grid;
+  gap: 4px;
+}
+
+.valdra-welcome__head p,
+.valdra-order-guide__next,
+.valdra-order-guide__note {
+  color: var(--theme-elevation-700);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.valdra-welcome__stats,
+.valdra-welcome__shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: calc(var(--base) * 0.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.valdra-card {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  padding: calc(var(--base) * 0.7);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-0);
+  color: var(--theme-text);
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.valdra-card:hover {
+  border-color: var(--theme-elevation-400);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -14px rgb(0 0 0 / 0.5);
+}
+
+.valdra-card__value {
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.valdra-card__title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.valdra-card__text {
+  color: var(--theme-elevation-650);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.valdra-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  counter-reset: valdra-step;
+  list-style: none;
+}
+
+.valdra-steps li {
+  position: relative;
+  padding-left: 34px;
+  font-size: 14px;
+  line-height: 1.5;
+  counter-increment: valdra-step;
+}
+
+.valdra-steps li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--theme-elevation-800);
+  color: var(--theme-elevation-0);
+  font-size: 12px;
+  font-weight: 700;
+  content: counter(valdra-step);
+}
+
+.valdra-steps--compact li {
+  font-size: 13px;
+}
+
+/* Guía del pedido: desplegable «Leer instrucciones», cerrado por defecto. */
+.valdra-order-guide {
+  gap: 0;
+  padding: 0;
+}
+
+.valdra-order-guide__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(var(--base) * 0.6) calc(var(--base) * 0.8);
+  border-radius: var(--style-radius-l);
+  cursor: pointer;
+  list-style: none;
+}
+
+.valdra-order-guide__summary::-webkit-details-marker {
+  display: none;
+}
+
+.valdra-order-guide__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.valdra-order-guide__summary:hover .valdra-order-guide__toggle {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.valdra-order-guide__toggle::after {
+  font-size: 11px;
+  content: "▾";
+  transition: transform 160ms ease;
+}
+
+.valdra-order-guide[open] .valdra-order-guide__toggle::after {
+  transform: rotate(180deg);
+}
+
+.valdra-order-guide__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--theme-elevation-800);
+  color: var(--theme-elevation-0);
+  font-family: Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.valdra-order-guide__body {
+  display: grid;
+  gap: calc(var(--base) * 0.6);
+  padding: 0 calc(var(--base) * 0.8) calc(var(--base) * 0.8);
+}
+
+.valdra-order-guide__badge {
+  padding: 4px 12px;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.valdra-order-guide__badge[data-status="en_produccion"],
+.valdra-order-guide__badge[data-status="lista"] {
+  border-color: var(--theme-success-400);
+  background: var(--theme-success-100);
+}
+
+.valdra-order-guide__badge[data-status="cancelada"] {
+  border-color: var(--theme-error-400);
+  background: var(--theme-error-100);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .valdra-card {
+    transition: none;
+  }
+
+  .valdra-card:hover {
+    transform: none;
+  }
+}

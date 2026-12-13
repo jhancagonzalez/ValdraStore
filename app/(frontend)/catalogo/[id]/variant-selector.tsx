@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { type DisplayPrice, formatDisplayPrice } from "@/lib/catalog-price";
 import { formatCop } from "@/lib/format";
 import { OrderPanel } from "../../personalizar/order-panel";
 
@@ -13,9 +14,10 @@ type Variant = {
 
 type VariantSelectorProps = {
   basePrice: number | null;
+  /** Precio mínimo que se puede pedir, mostrado antes de elegir las opciones. */
+  displayPrice: DisplayPrice | null;
   productId: number;
   title: string;
-  soldOut: boolean;
   optionTypes: string[];
   variants: Variant[];
 };
@@ -26,11 +28,11 @@ type VariantSelectorProps = {
  */
 export const VariantSelector = ({
   basePrice,
+  displayPrice,
   optionTypes,
   variants,
   productId,
   title,
-  soldOut,
 }: VariantSelectorProps) => {
   const [selected, setSelected] = useState<Record<string, string>>({});
 
@@ -63,6 +65,9 @@ export const VariantSelector = ({
     : undefined;
 
   const price = matchingVariant?.price ?? basePrice;
+  // Con una opción elegida se muestra lo que se cobra; antes, el mínimo («Desde»).
+  const priceText =
+    matchingVariant || variants.length === 0 ? formatCop(price) : formatDisplayPrice(displayPrice);
   const canRequest = Boolean(price && (matchingVariant || variants.length === 0));
   const missingOptions = optionTypes.filter((type) => !selected[type]);
 
@@ -91,7 +96,7 @@ export const VariantSelector = ({
         </fieldset>
       ))}
 
-      {price ? <span className="detail-price">{formatCop(price)}</span> : null}
+      {priceText ? <span className="detail-price">{priceText}</span> : null}
 
       <p className="variant-summary" role="status">
         {selectionComplete ? (
@@ -103,12 +108,11 @@ export const VariantSelector = ({
           ) : (
             "Esta combinación no está disponible."
           )
-        ) : !soldOut && missingOptions.length ? (
+        ) : missingOptions.length ? (
           `Selecciona ${missingOptions.map((type) => type.toLocaleLowerCase("es")).join(" y ")} para pedir la prenda.`
         ) : null}
       </p>
-      {soldOut ? <p className="form-error">Prenda agotada</p> : null}
-      {!soldOut && canRequest && price ? (
+      {canRequest && price ? (
         <OrderPanel
           key={matchingVariant?.id ?? productId}
           catalog={{
@@ -121,11 +125,11 @@ export const VariantSelector = ({
             unitPrice: price,
           }}
         />
-      ) : !soldOut ? (
+      ) : (
         <button type="button" className="button button-primary" disabled>
           Pedir prenda
         </button>
-      ) : null}
+      )}
     </>
   );
 };

@@ -1,7 +1,13 @@
 import type { Access, CollectionConfig } from "payload";
 import { hasAdminRole, isAdmin } from "@/access/roles";
 import { MAX_ORDER_QUANTITY, MIN_ORDER_QUANTITY } from "@/lib/orders/pricing";
-import { ORDER_STATUS_LABELS, ORDER_STATUSES } from "@/lib/orders/status";
+import {
+  ORDER_STATUS_LABELS,
+  ORDER_STATUSES,
+  savedOrderStatus,
+  selectableOrderStatuses,
+} from "@/lib/orders/status";
+import { downloadOrderDesignFile, generateOrderArtwork } from "@/services/orders/design-files";
 import {
   applyStockChange,
   restoreStockOnDelete,
@@ -63,8 +69,18 @@ export const Orders: CollectionConfig = {
   defaultSort: "-createdAt",
   endpoints: [
     { path: "/:id/status-notification", method: "get", handler: prepareStatusNotification },
+    { path: "/:id/design-files/:kind", method: "get", handler: downloadOrderDesignFile },
+    { path: "/:id/design-files/artwork", method: "post", handler: generateOrderArtwork },
   ],
   fields: [
+    {
+      // Guía al inicio del pedido: estado actual y qué hacer después.
+      name: "orderGuide",
+      type: "ui",
+      admin: {
+        components: { Field: "@/components/admin/orders/OrderGuide#OrderGuide" },
+      },
+    },
     {
       name: "orderNumber",
       type: "text",
@@ -182,6 +198,16 @@ export const Orders: CollectionConfig = {
         position: "sidebar",
       },
       defaultValue: "pendiente",
+      // Solo el estado guardado y los siguientes válidos; el hook del servidor
+      // vuelve a validar la transición al guardar.
+      filterOptions: ({ data, options }) => {
+        const allowed: string[] = data?.id
+          ? selectableOrderStatuses(savedOrderStatus(data.statusHistory))
+          : ["pendiente"];
+        return options.filter((option) =>
+          allowed.includes(typeof option === "string" ? option : option.value),
+        );
+      },
       index: true,
       label: "Estado",
       options: statusOptions,

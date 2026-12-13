@@ -60,7 +60,7 @@ describe("createCloudflareAiProvider (HU-14)", () => {
     expect(result.bytes.byteLength).toBeGreaterThan(0);
   });
 
-  it("adjunta la imagen de referencia como input_image", async () => {
+  it("adjunta la imagen de referencia como input_image_0", async () => {
     const fetchImpl = vi.fn(async () =>
       jsonResponse({ result: { image: PNG_BASE64 }, success: true }),
     ) as unknown as typeof fetch;
@@ -77,7 +77,7 @@ describe("createCloudflareAiProvider (HU-14)", () => {
       string,
       RequestInit,
     ];
-    const image = (init.body as FormData).get("input_image");
+    const image = (init.body as FormData).get("input_image_0");
 
     expect(image).toBeInstanceOf(Blob);
     expect((image as File).size).toBe(4);

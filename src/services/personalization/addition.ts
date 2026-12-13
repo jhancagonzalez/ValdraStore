@@ -24,7 +24,7 @@ export const buildAdditionPrompt = (description: string): string =>
  * rectangular opaco conserva su interior blanco (líneas de una cancha, etc.).
  * Rechaza fondos complejos; nunca regenera la prenda como fallback.
  */
-const cutoutAddition = async (image: Buffer): Promise<Buffer | null> => {
+export const cutoutAddition = async (image: Buffer): Promise<Buffer | null> => {
   const { data, info } = await sharp(image, { limitInputPixels: MAX_PIXELS })
     .toColourspace("srgb")
     .ensureAlpha()

@@ -41,8 +41,8 @@
   gap: 9px;
   min-width: 0;
   padding: 0;
-  color: var(--muted);
-  font-size: 11px;
+  color: var(--text-muted);
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.01em;
   text-align: center;
@@ -74,9 +74,9 @@
   border: 1px solid var(--line-strong);
   border-radius: 50%;
   background: var(--paper);
-  color: var(--muted);
+  color: var(--text-muted);
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1;
@@ -90,7 +90,7 @@
   position: relative;
   z-index: 1;
   color: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1.2;
@@ -158,7 +158,7 @@
 
 .personalizer-meta {
   margin: -10px 0 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -174,8 +174,8 @@
   display: block;
   margin-bottom: 8px;
   padding: 0;
-  color: var(--muted);
-  font-size: 10px;
+  color: var(--text-muted);
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -277,13 +277,13 @@
 }
 
 .personalizer-option-copy small {
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 12px;
   line-height: 1.35;
 }
 
 .personalizer-option > svg {
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .personalizer-cta {
@@ -295,8 +295,8 @@
 .personalizer-notices-link {
   justify-self: center;
   margin-top: 2px;
-  color: var(--muted);
-  font-size: 11px;
+  color: var(--text-muted);
+  font-size: 12px;
   text-align: center;
   text-decoration: underline;
   text-underline-offset: 0.3em;
@@ -351,7 +351,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--muted);
+  color: var(--text-muted);
   font: inherit;
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 12px;
@@ -377,7 +377,7 @@
 
 .garment-tab-count {
   color: currentColor;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
@@ -429,8 +429,8 @@
 }
 
 .garment-stage-meta {
-  color: var(--muted);
-  font-size: 9px;
+  color: var(--text-muted);
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -494,15 +494,15 @@
   margin: 0;
   color: var(--ink);
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 .garment-rail-count {
-  color: var(--muted);
-  font-size: 9px;
+  color: var(--text-muted);
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -515,7 +515,20 @@
   padding: 0 0 4px;
   list-style: none;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
   scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.garment-rail li {
+  scroll-snap-align: start;
+}
+
+/* El gesto empieza en el botón, no en la imagen (evita el arrastre de imágenes en iOS). */
+.garment-thumb img {
+  -webkit-user-drag: none;
+  pointer-events: none;
 }
 
 .garment-rail li {
@@ -554,7 +567,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--muted);
+  color: var(--text-muted);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -583,11 +596,11 @@
 }
 
 .garment-thumb-name {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
   line-height: 1.35;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .garment-thumb[aria-pressed="true"] .garment-thumb-name {
@@ -622,11 +635,10 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  padding: 10px 13px;
-  border: 1px solid var(--accent-line);
-  border-left: 3px solid var(--accent);
-  border-radius: 10px;
-  background: var(--accent-soft);
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--paper-soft);
   color: var(--ink-soft);
   font-size: 12px;
   font-weight: 500;
@@ -634,7 +646,7 @@
 }
 
 .personalizer-notice[data-tone="error"] {
-  border-left-color: var(--danger);
+  border-color: var(--danger-line);
   background: var(--danger-bg);
   color: var(--danger);
   font-weight: 600;
@@ -738,7 +750,7 @@
 
 .auth-dialog p {
   margin: 14px 0 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 0.9375rem;
   line-height: 1.6;
 }
@@ -748,7 +760,7 @@
   padding-top: 14px;
   border-top: 1px solid var(--line);
   color: var(--ink);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -775,7 +787,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--muted);
+  color: var(--text-muted);
   font: inherit;
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 13px;
@@ -812,7 +824,7 @@
 .design-step-label {
   margin: 0 0 2px;
   color: var(--accent);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -861,8 +873,8 @@
 
 .design-preview-meta {
   margin: 0;
-  color: var(--muted);
-  font-size: 9px;
+  color: var(--text-muted);
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -878,8 +890,8 @@
 
 .design-zone-picker legend {
   padding: 0;
-  color: var(--muted);
-  font-size: 9px;
+  color: var(--text-muted);
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -900,8 +912,8 @@
 .design-zone-adjustments label {
   display: grid;
   gap: 5px;
-  color: var(--muted);
-  font-size: 11px;
+  color: var(--text-muted);
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -958,7 +970,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--muted);
+  color: var(--text-muted);
   font: inherit;
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 13px;
@@ -1008,7 +1020,7 @@
 
 .design-lead {
   margin: 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 1rem;
   line-height: 1.65;
 }
@@ -1078,14 +1090,14 @@
 
 .design-form-meta .form-hint {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .design-form-count {
   flex: 0 0 auto;
-  color: var(--muted);
-  font-size: 10px;
+  color: var(--text-muted);
+  font-size: 11px;
   letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
 }
@@ -1196,7 +1208,7 @@
   padding: 0 10px;
   border: 0;
   background: none;
-  color: var(--muted);
+  color: var(--text-muted);
   font: inherit;
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 13px;
@@ -1239,7 +1251,7 @@
 
 .design-ideas-head .form-hint {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1256,7 +1268,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -1300,11 +1312,11 @@
 .design-notice {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  padding: 16px;
+  align-items: start;
+  gap: 14px;
+  padding: 18px 20px;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--paper-soft);
   color: var(--ink);
   scroll-margin: calc(var(--header-height) + 24px) 0 24px;
@@ -1314,18 +1326,25 @@
   outline: none;
 }
 
+/* Ícono dentro de un círculo blanco: marca el tono sin barras de color. */
 .design-notice-icon {
-  margin-top: 1px;
-  color: var(--accent);
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .design-notice[data-tone="error"] {
   border-color: var(--danger-line);
-  border-left-color: var(--danger);
   background: var(--danger-bg);
 }
 
 .design-notice[data-tone="error"] .design-notice-icon {
+  border-color: var(--danger-line);
   color: var(--danger);
 }
 
@@ -1392,8 +1411,7 @@
   gap: 16px;
   padding: 16px 18px;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--paper);
   box-shadow: var(--shadow-soft);
   scroll-margin: calc(var(--header-height) + 24px) 0 24px;
@@ -1414,7 +1432,7 @@
 
 .design-progress-meta {
   margin: 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -1442,7 +1460,7 @@
 .design-result-meta {
   margin: 0;
   color: var(--accent);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1463,8 +1481,8 @@
 }
 
 .design-compare-label {
-  color: var(--muted);
-  font-size: 9px;
+  color: var(--text-muted);
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1496,8 +1514,9 @@
 
 .design-result-idea {
   margin: 0;
-  padding-left: 18px;
-  border-left: 3px solid var(--accent);
+  padding: 16px 20px;
+  border-radius: var(--radius-sm);
+  background: var(--paper-soft);
   color: var(--ink-soft);
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 1.05rem;
@@ -1509,7 +1528,7 @@
   margin: 0;
   padding-top: 16px;
   border-top: 1px solid var(--line);
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -1529,7 +1548,7 @@
   margin: 0;
   color: var(--accent-strong);
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1562,7 +1581,7 @@
 
 .order-panel p {
   margin: 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -1590,8 +1609,8 @@
 }
 
 .order-panel-field label {
-  color: var(--muted);
-  font-size: 10px;
+  color: var(--text-muted);
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1647,7 +1666,7 @@
 
 .approval-dialog p {
   margin: 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 0.9375rem;
   line-height: 1.6;
 }
@@ -1677,7 +1696,7 @@
   gap: 16px;
   min-height: 48px;
   color: var(--ink-soft);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1691,7 +1710,7 @@
 
 .design-prompt-details summary .design-summary-icon {
   flex: 0 0 auto;
-  color: var(--muted);
+  color: var(--text-muted);
   transition: transform var(--dur-fast) var(--ease);
 }
 
@@ -1702,7 +1721,7 @@
 .design-prompt-details p {
   margin: 0;
   padding: 0 0 18px;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 12px;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -1739,8 +1758,8 @@
 
 .proposal-history-count,
 .proposal-history-compare label {
-  color: var(--muted);
-  font-size: 9px;
+  color: var(--text-muted);
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1823,15 +1842,15 @@
 }
 
 .proposal-history-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .proposal-history-strategy {
-  color: var(--muted);
-  font-size: 10px;
+  color: var(--text-muted);
+  font-size: 11px;
   line-height: 1.35;
 }
 
@@ -1839,7 +1858,7 @@
   display: -webkit-box;
   overflow: hidden;
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
@@ -1848,8 +1867,8 @@
 
 .proposal-history-note {
   margin: 0;
-  color: var(--muted);
-  font-size: 11px;
+  color: var(--text-muted);
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -1908,7 +1927,7 @@
 
   .personalizer-step {
     gap: 7px;
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .personalizer-step::after {
@@ -1918,11 +1937,11 @@
   .personalizer-step-index {
     width: 30px;
     height: 30px;
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .personalizer-step-label {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .garment-tabs {
@@ -1931,7 +1950,7 @@
 
   .garment-tab {
     padding: 0 12px;
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .personalizer-gallery {
@@ -1952,8 +1971,28 @@
     right: 8px;
   }
 
+  /* En celular las 5 prendas caben completas: no hace falta deslizar la barra. */
+  .garment-rail,
+  .personalizer-gallery .garment-rail {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 6px;
+    overflow: visible;
+  }
+
   .garment-thumb {
-    width: 84px;
+    width: 100%;
+  }
+
+  /* El nombre de la prenda elegida ya se muestra arriba; cada botón conserva su aria-label. */
+  .garment-thumb-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .personalizer-size-options {

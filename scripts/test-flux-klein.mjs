@@ -67,7 +67,7 @@ if (referencePath) {
   }
 
   form.append(
-    "input_image",
+    "input_image_0",
     new Blob([fs.readFileSync(referencePath)], { type: mimeFor(referencePath) }),
     path.basename(referencePath),
   );

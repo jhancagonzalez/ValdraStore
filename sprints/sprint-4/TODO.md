@@ -29,6 +29,18 @@ Pruebas y pendientes de aceptación: [evidencia HU-28](evidence/HU-28.md).
 - [x] Confirmar un proveedor de texto sin costo antes de habilitar solicitudes: Cloudflare Workers AI, la misma cuenta gratuita del personalizador (Acta n.° 2). Ver [evidencia](evidence/HU-31.md).
 - [x] Validar tres sugerencias como mínimo, inserción editable y continuidad manual ante fallos. Ver [evidencia](evidence/HU-31.md).
 
+## Ajustes del 2026-12-11
+
+- [x] Diseño por separado para el administrador (acta del Sprint 3): el pedido ofrece en el
+  panel el diseño sin fondo, el recorte con fondo y la prenda con diseño, en PNG generados
+  al momento. Decisión y límites en `specs/000-sprint0/clarifications.md`; código en
+  `src/services/approved-designs/design-files.ts` y `src/services/orders/design-files.ts`.
+- [x] Prenda agotada: tarjeta en gris y sin enlace; el detalle muestra el aviso sin selector
+  ni pedido.
+- [x] Avisos sin barras laterales de color.
+- [x] Teléfono de Colombia con +57 automático, precio «Desde» del catálogo y bloqueo de la
+  cancelación del cliente en producción (ver `clarifications.md`).
+
 ## Cierre
 
 - [ ] Ejecutar los chequeos del proyecto y la prueba de integración.
