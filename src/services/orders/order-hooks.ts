@@ -18,7 +18,11 @@ import {
   MAX_CATALOG_ORDER_QUANTITY,
   MAX_ORDER_QUANTITY,
 } from "@/lib/orders/pricing";
-import { canTransitionOrderStatus, isOrderStatus } from "@/lib/orders/status";
+import {
+  canCustomerCancelOrder,
+  canTransitionOrderStatus,
+  isOrderStatus,
+} from "@/lib/orders/status";
 import { getStockKey, hasEnoughStock, shouldRestoreStockOnDelete } from "@/lib/orders/stock";
 import { enforceCustomerOrderRateLimit } from "@/lib/rate-limit";
 import { catalogOrderTransaction, reserveCatalogOrder } from "@/services/orders/catalog-order";
@@ -360,6 +364,13 @@ export const updateOrderStatus: CollectionBeforeChangeHook = async ({
 
   if (isCustomerCancellation && safeInput.status !== "cancelada") {
     throw new APIError("El cliente solo puede cancelar su pedido.", 403);
+  }
+
+  if (isCustomerCancellation && !canCustomerCancelOrder(previous.status)) {
+    throw new APIError(
+      "Este pedido ya está en elaboración y no se puede cancelar desde la cuenta.",
+      409,
+    );
   }
 
   if (!isOrderStatus(safeInput.status) || !isOrderStatus(previous.status)) {

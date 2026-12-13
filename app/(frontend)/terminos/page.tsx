@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from "@/lib/contact";
+import { getWhatsAppContact } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Términos y condiciones" };
 
 export default function TermsPage() {
+  const whatsapp = getWhatsAppContact();
+
   return (
     <main className="page legal-page">
       <div className="page-intro">
@@ -63,6 +66,14 @@ export default function TermsPage() {
           >
             Instagram
           </a>{" "}
+          {whatsapp ? (
+            <>
+              , por{" "}
+              <a href={whatsapp.href} target="_blank" rel="noopener noreferrer">
+                WhatsApp
+              </a>
+            </>
+          ) : null}{" "}
           o a <a href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a>, o vuelve al{" "}
           <Link href="/catalogo">catálogo</Link>.
         </p>

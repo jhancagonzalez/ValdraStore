@@ -11,13 +11,11 @@ import { enforcePasswordPolicy } from "@/hooks/enforce-password-policy";
 import { requireCustomerLastName } from "@/hooks/require-customer-last-name";
 import { validateResetPassword } from "@/hooks/validate-reset-password";
 import { CONTACT_EMAIL } from "@/lib/contact";
+import { COLOMBIAN_PHONE_ERROR, formatColombianPhone, isColombianPhone } from "@/lib/phone";
 import { enforceOperationRateLimit } from "@/lib/rate-limit";
 import { isEmailChange } from "@/services/customers/profile";
 import { passwordResetEmailHtml } from "@/services/email/templates";
 import { countActiveOrdersForCustomer } from "@/services/orders/customer-account";
-
-/** Accepts digits with optional country prefix, spaces, hyphens or parentheses. */
-const PHONE_PATTERN = /^\+?[\d\s()-]{7,20}$/;
 
 const RESET_TOKEN_LIFETIME_MS = 60 * 60 * 1000;
 
@@ -79,17 +77,24 @@ export const Customers: CollectionConfig = {
       type: "text",
       label: "Teléfono",
       admin: {
-        description: "Opcional. Incluye el indicativo del país si aplica.",
+        description:
+          "Opcional. Número de Colombia de 10 dígitos; el +57 se agrega automáticamente.",
+      },
+      hooks: {
+        // Guarda siempre el formato +57 XXX XXX XXXX, también desde el panel.
+        beforeChange: [
+          ({ value }) =>
+            typeof value === "string" && value.trim()
+              ? (formatColombianPhone(value) ?? value)
+              : (value ?? null),
+        ],
       },
       validate: (value: string | null | undefined) => {
-        if (!value) {
+        if (!value?.trim()) {
           return true;
         }
 
-        return (
-          PHONE_PATTERN.test(value.trim()) ||
-          "El teléfono debe tener entre 7 y 20 caracteres: dígitos, espacios, guiones o paréntesis."
-        );
+        return isColombianPhone(value) || COLOMBIAN_PHONE_ERROR;
       },
     },
     {

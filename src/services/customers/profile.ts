@@ -1,12 +1,12 @@
 import type { Payload } from "payload";
+import { COLOMBIAN_PHONE_ERROR, formatColombianPhone, PHONE_INPUT_MAX_LENGTH } from "@/lib/phone";
 import type { Customer } from "../../../payload-types";
 
 export const PROFILE_NAME_MIN_LENGTH = 2;
 export const PROFILE_NAME_MAX_LENGTH = 80;
-export const PROFILE_PHONE_MAX_LENGTH = 20;
+export const PROFILE_PHONE_MAX_LENGTH = PHONE_INPUT_MAX_LENGTH;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_PATTERN = /^\+?[\d\s()-]{7,20}$/;
 
 /** Fields a customer is allowed to edit on their own profile (HU-04). */
 export const EDITABLE_PROFILE_FIELDS = ["name", "lastName", "email", "phone"] as const;
@@ -92,10 +92,11 @@ export const parseProfileInput = (input: ProfileInput): ParsedProfile => {
   let phone: string | null = null;
 
   if (rawPhone.length > 0) {
-    if (PHONE_PATTERN.test(rawPhone)) {
-      phone = rawPhone;
-    } else {
-      fieldErrors.phone = `El teléfono debe tener entre 7 y ${PROFILE_PHONE_MAX_LENGTH} caracteres: dígitos, espacios, guiones o paréntesis.`;
+    // Se guarda siempre con +57; el cliente puede escribirlo o no (HU-28).
+    phone = formatColombianPhone(rawPhone);
+
+    if (!phone) {
+      fieldErrors.phone = COLOMBIAN_PHONE_ERROR;
     }
   }
 

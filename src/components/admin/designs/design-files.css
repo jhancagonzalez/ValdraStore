@@ -1,0 +1,150 @@
+/* Archivos para producción del pedido (panel de administración). */
+.valdra-design-files {
+  display: grid;
+  gap: calc(var(--base) * 0.5);
+  margin-top: calc(var(--base) * 0.75);
+  padding: calc(var(--base) * 0.75);
+  border: 1px solid var(--theme-elevation-100);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-50);
+}
+
+.valdra-design-files h4 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.valdra-design-files__hint {
+  margin: 0;
+  color: var(--theme-elevation-650);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Cuadrícula de transparencia para ver qué parte del PNG queda sin fondo. */
+.valdra-design-files__preview {
+  display: grid;
+  place-items: center;
+  max-width: 320px;
+  padding: calc(var(--base) * 0.5);
+  border: 1px solid var(--theme-elevation-100);
+  border-radius: var(--style-radius-s);
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #e6e6e6 25%, transparent 25%),
+    linear-gradient(-45deg, #e6e6e6 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e6e6e6 75%),
+    linear-gradient(-45deg, transparent 75%, #e6e6e6 75%);
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+  background-size: 16px 16px;
+}
+
+.valdra-design-files__preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+}
+
+.valdra-design-files__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--base) * 0.4);
+}
+
+.valdra-design-files__actions .btn {
+  margin: 0;
+}
+
+/* Estado de carga al generar el arte limpio (mismo lenguaje que el personalizador). */
+.valdra-design-files__progress {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--base) * 0.6);
+  max-width: 420px;
+  padding: calc(var(--base) * 0.75);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-0);
+}
+
+.valdra-design-files__progress-body {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.valdra-design-files__progress-body span {
+  color: var(--theme-elevation-650);
+  font-variant-numeric: tabular-nums;
+}
+
+.valdra-status-mark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: flex-end;
+  gap: 3px;
+  width: 26px;
+  height: 22px;
+}
+
+.valdra-status-mark span {
+  flex: 1;
+  height: 100%;
+  background: var(--theme-text);
+  transform-origin: bottom;
+  animation: valdra-status-pulse 1.15s ease-in-out infinite;
+}
+
+.valdra-status-mark span:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.valdra-status-mark span:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+@keyframes valdra-status-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+    opacity: 0.55;
+  }
+
+  45% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .valdra-status-mark span {
+    animation: none;
+  }
+}
+
+.valdra-design-files__actions[data-disabled] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.valdra-design-files__generate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--base) * 0.5);
+}
+
+.valdra-design-files__generate .btn {
+  margin: 0;
+}
+
+.valdra-design-files__note {
+  color: var(--theme-elevation-650);
+  font-size: 12px;
+}

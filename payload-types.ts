@@ -222,7 +222,7 @@ export interface Customer {
   name: string;
   lastName?: string | null;
   /**
-   * Opcional. Incluye el indicativo del país si aplica.
+   * Opcional. Número de Colombia de 10 dígitos; el +57 se agrega automáticamente.
    */
   phone?: string | null;
   role?: 'customer' | null;
@@ -323,6 +323,7 @@ export interface ApprovedDesign {
   size: string;
   idea: string;
   image: string;
+  artwork?: string | null;
   approvedAt: string;
   /**
    * Punto de extensión para el pedido del Sprint 3. Sin historias de pedidos no se completa.
@@ -793,6 +794,7 @@ export interface ApprovedDesignsSelect<T extends boolean = true> {
   size?: T;
   idea?: T;
   image?: T;
+  artwork?: T;
   approvedAt?: T;
   orderReference?: T;
   updatedAt?: T;

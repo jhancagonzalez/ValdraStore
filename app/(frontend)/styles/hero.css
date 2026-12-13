@@ -51,7 +51,7 @@
 .hero-dots-label {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;
@@ -141,7 +141,7 @@
   border-radius: var(--radius-pill);
   background: rgb(255 255 255 / 0.92);
   color: var(--ink);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.1em;
   line-height: 1.3;
@@ -191,7 +191,7 @@
 .home-catalog-head p:not(.eyebrow) {
   max-width: 46ch;
   margin: 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 0.9375rem;
   line-height: 1.55;
 }
@@ -238,7 +238,7 @@
 
 .category-pill svg {
   flex: 0 0 auto;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .category-pill:hover {
@@ -322,7 +322,7 @@
   border: 1px solid var(--line-strong);
   border-radius: 50%;
   color: var(--ink);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
 }
@@ -338,7 +338,7 @@
 .home-steps p {
   max-width: 34ch;
   margin: 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.55;
 }
@@ -359,7 +359,7 @@
 .home-cta-eyebrow {
   margin: 0 0 12px;
   color: rgb(255 255 255 / 0.62);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;

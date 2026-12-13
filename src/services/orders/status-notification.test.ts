@@ -76,7 +76,7 @@ describe("HU-28: aviso manual con el estado persistido", () => {
     },
   );
 
-  it.each([null, "", "3001234567", "abc", "+0001234567", "+573001234567 ext 9"])(
+  it.each([null, "", "300123456", "abc", "+0001234567", "+1 555 123 4567", "+573001234567 ext 9"])(
     "conserva el estado si el teléfono no sirve: %s",
     async (phone) => {
       const { req, update } = request(admin, phone);
@@ -118,7 +118,9 @@ describe("HU-28: aviso manual con el estado persistido", () => {
 
   it("no adivina indicativos y limita el formato internacional", () => {
     expect(normalizeNotificationPhone(" +57 (300) 123-4567 ")).toBe("573001234567");
-    expect(normalizeNotificationPhone("573001234567")).toBeNull();
+    // Números guardados antes de normalizar: se completa el +57.
+    expect(normalizeNotificationPhone("300 123 4567")).toBe("573001234567");
+    expect(normalizeNotificationPhone("573001234567")).toBe("573001234567");
     expect(normalizeNotificationPhone("+1234567890123456")).toBeNull();
     expect(normalizeNotificationPhone("+1")).toBeNull();
   });

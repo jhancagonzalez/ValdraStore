@@ -10,7 +10,7 @@ Decisiones cerradas con el usuario el 21 de noviembre de 2026. Sustituyen las re
 | D-02 | Un pedido por diseño aprobado, con cantidad entera de 1 a 10 | Implementada |
 | D-03 | El cliente crea desde su diseño y el administrador también puede crear pedidos | Implementada y validada; formulario Payload probado con una sesión real |
 | D-04 | El pedido guarda prenda, talla, color, precio y diseño del momento; no se recalcula después | Implementada |
-| D-05 | Estados `pendiente` → `en_produccion` → `lista` → `entregada`; `cancelada` desde pendiente o en producción | Implementada |
+| D-05 | Estados `pendiente` → `en_produccion` → `lista` → `entregada`; `cancelada` desde pendiente o en producción | Implementada; ajustada el 2026-12-11: el cliente solo cancela `pendiente` (ver `specs/000-sprint0/clarifications.md`) |
 | D-06 | El historial de estados es solo para administradores; el cliente ve el estado actual | Implementada; historia oculta al cliente |
 | D-07 | Precio fijo por prenda base en COP: camiseta **$60.000**, hoodie **$120.000**; sin envío, impuestos ni descuentos | Implementada |
 | D-08 | Después de crear el pedido, el administrador solo cambia el estado; ítems, precio, cliente y diseño quedan congelados | Implementada |

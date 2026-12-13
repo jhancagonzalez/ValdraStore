@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { APIError } from "payload";
 import { getSessionCustomer } from "@/lib/auth";
 import { isOrderNumber } from "@/lib/orders/order-number";
-import { canTransitionOrderStatus, isOrderStatus } from "@/lib/orders/status";
+import { canCustomerCancelOrder } from "@/lib/orders/status";
 import { getPayloadClient } from "@/lib/payload";
 
 export type CancelOrderState = {
@@ -62,7 +62,7 @@ export const cancelOrder = async (
       return { message: "El pedido ya estaba cancelado.", status: "success" };
     }
 
-    if (!isOrderStatus(order.status) || !canTransitionOrderStatus(order.status, "cancelada")) {
+    if (!canCustomerCancelOrder(order.status)) {
       return {
         message: "Este pedido ya no se puede cancelar desde la cuenta.",
         reason: "not_cancellable",

@@ -52,6 +52,32 @@ describe("parseProfileInput (HU-04)", () => {
     expect(result).toHaveProperty("fieldErrors.email");
   });
 
+  it("completa el +57 de un número colombiano escrito sin indicativo", () => {
+    const result = parseProfileInput({
+      email: "ana@ejemplo.com",
+      lastName: "Pérez",
+      name: "Ana",
+      phone: "320-637-7891",
+    });
+    expect(result).toEqual({
+      ok: true,
+      data: { email: "ana@ejemplo.com", lastName: "Pérez", name: "Ana", phone: "+57 320 637 7891" },
+    });
+  });
+
+  it.each(["32063778", "320637789123", "1234567890", "+1 555 123 4567"])(
+    "rechaza un teléfono que no es de Colombia o no tiene 10 dígitos: %s",
+    (phone) => {
+      const result = parseProfileInput({
+        email: "ana@ejemplo.com",
+        lastName: "Pérez",
+        name: "Ana",
+        phone,
+      });
+      expect(result).toHaveProperty("fieldErrors.phone");
+    },
+  );
+
   it("rechaza un teléfono con caracteres no permitidos", () => {
     const result = parseProfileInput({
       email: "ana@ejemplo.com",

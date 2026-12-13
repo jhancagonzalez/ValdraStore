@@ -4,6 +4,8 @@ import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { getSessionUser } from "@/lib/auth";
 import { getCatalogCategories } from "@/lib/catalog";
+import { CONTACT_EMAIL } from "@/lib/contact";
+import { getWhatsAppContact } from "@/lib/whatsapp";
 import { BottomNav } from "./_components/bottom-nav";
 import { RouteProgress } from "./_components/route-progress";
 import { SiteHeader } from "./_components/site-header";
@@ -30,6 +32,7 @@ const FrontendLayout = async ({ children }: { children: ReactNode }) => {
   const isAdmin = user?.collection === "admins";
   // Solo categorías activas (HU-22); si la consulta falla, el pie se muestra sin ellas.
   const categories = await getCatalogCategories().catch(() => []);
+  const whatsapp = getWhatsAppContact();
 
   return (
     <html lang="es" className={spaceGrotesk.variable}>
@@ -80,6 +83,12 @@ const FrontendLayout = async ({ children }: { children: ReactNode }) => {
               </nav>
               <div className="footer-social">
                 <span className="footer-nav-title">Contacto</span>
+                {whatsapp ? (
+                  <a href={whatsapp.href} target="_blank" rel="noopener noreferrer">
+                    WhatsApp <span aria-hidden="true">↗</span>
+                  </a>
+                ) : null}
+                <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
                 <a
                   href="https://www.instagram.com/valdra.store"
                   target="_blank"

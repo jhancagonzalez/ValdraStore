@@ -51,7 +51,7 @@ WhatsApp Business tampoco está integrado; para las historias aprobadas se usa
 
 ## Requisitos locales
 
-- Node.js `24.22.1`.
+- Node.js `24.22.3` (los scripts `pnpm` lo usan aunque el Node global sea otro).
 - pnpm `11.25.0`.
 - Git y acceso al repositorio GitHub.
 - Acceso individual a las variables que cada persona necesite. No todas las tareas

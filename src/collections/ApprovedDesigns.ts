@@ -94,6 +94,20 @@ export const ApprovedDesigns: CollectionConfig = {
       required: true,
     },
     {
+      // Arte limpio para producción, generado con IA después de aprobar (acta del
+      // Sprint 3). Vacío mientras se genera o si falló; el panel ofrece generarlo.
+      name: "artwork",
+      type: "textarea",
+      access: {
+        create: () => false,
+        read: ({ req }) => hasAdminRole(req.user),
+        update: () => false,
+      },
+      admin: { hidden: true },
+      label: "Arte limpio para producción",
+      maxLength: 4_000_000,
+    },
+    {
       name: "approvedAt",
       type: "date",
       label: "Fecha de aprobación",

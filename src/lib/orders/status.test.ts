@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  canCustomerCancelOrder,
   canTransitionOrderStatus,
   isOrderInProgress,
   isOrderStatus,
   ORDER_STATUS_LABELS,
   ORDER_STATUSES,
+  savedOrderStatus,
+  selectableOrderStatuses,
 } from "./status";
 
 describe("order status", () => {
@@ -37,6 +40,13 @@ describe("order status", () => {
     expect(canTransitionOrderStatus("lista", "cancelada")).toBe(false);
   });
 
+  it("el cliente solo cancela pedidos pendientes", () => {
+    expect(canCustomerCancelOrder("pendiente")).toBe(true);
+    for (const status of ["en_produccion", "lista", "entregada", "cancelada", "otro", null]) {
+      expect(canCustomerCancelOrder(status)).toBe(false);
+    }
+  });
+
   it("tiene etiquetas para la interfaz", () => {
     for (const status of ORDER_STATUSES) {
       expect(ORDER_STATUS_LABELS[status].length).toBeGreaterThan(0);
@@ -50,5 +60,26 @@ describe("order status", () => {
     expect(isOrderInProgress("entregada")).toBe(false);
     expect(isOrderInProgress("cancelada")).toBe(false);
     expect(isOrderInProgress("desconocido")).toBe(false);
+  });
+
+  it("toma el estado guardado de la última transición del historial", () => {
+    expect(savedOrderStatus(undefined)).toBe("pendiente");
+    expect(savedOrderStatus([])).toBe("pendiente");
+    expect(savedOrderStatus([{ toStatus: "en_produccion" }, { toStatus: "lista" }])).toBe("lista");
+  });
+
+  it("el panel ofrece el estado guardado y los siguientes, nunca uno anterior", () => {
+    expect(selectableOrderStatuses("pendiente")).toEqual([
+      "pendiente",
+      "en_produccion",
+      "cancelada",
+    ]);
+    expect(selectableOrderStatuses("en_produccion")).toEqual([
+      "en_produccion",
+      "lista",
+      "cancelada",
+    ]);
+    expect(selectableOrderStatuses("lista")).toEqual(["lista", "entregada"]);
+    expect(selectableOrderStatuses("entregada")).toEqual(["entregada"]);
   });
 });

@@ -76,3 +76,18 @@ describe("WhatsApp order summary (HU-27)", () => {
     );
   });
 });
+
+describe("contacto general por WhatsApp", () => {
+  it("arma el enlace al número configurado", async () => {
+    const { getWhatsAppContact, WHATSAPP_CONTACT_MESSAGE } = await import("./whatsapp");
+    const previous = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER = "+57 320 637 7891";
+    const contact = getWhatsAppContact();
+    const url = new URL(contact?.href ?? "");
+    expect(url.host + url.pathname).toBe("wa.me/573206377891");
+    expect(url.searchParams.get("text")).toBe(WHATSAPP_CONTACT_MESSAGE);
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER = "";
+    expect(getWhatsAppContact()).toBeNull();
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER = previous;
+  });
+});

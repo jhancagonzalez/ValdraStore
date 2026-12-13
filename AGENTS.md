@@ -153,7 +153,9 @@ El spike técnico de dos días valida: conexión Payload/Postgres Supabase por S
 
 ## Comandos
 
-- Usar Node.js `24.22.1` según `.node-version` y pnpm `11.25.0` según `package.json`.
+- Usar Node.js `24.22.3` según `.node-version`, `pnpm-workspace.yaml` y `package.json`, y pnpm
+  `11.25.0`. Los scripts `pnpm` usan ese runtime aunque el Node global sea otro
+  (`devEngines` lo descarga si falta).
 - pnpm install: instalar dependencias respetando pnpm-lock.yaml.
 - `pnpm dev`, `pnpm build`, `pnpm start` y `pnpm typecheck`: comandos del scaffold integrado.
 - `pnpm lint`: ejecuta Biome sobre archivos de código.

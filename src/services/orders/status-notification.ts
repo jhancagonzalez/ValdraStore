@@ -52,7 +52,7 @@ export const prepareStatusNotification: PayloadHandler = async (req) => {
       return respond(
         {
           error:
-            "El cliente no tiene un teléfono internacional válido. Actualiza su teléfono con + e indicativo de país. El estado guardado se conserva.",
+            "El cliente no tiene un teléfono de Colombia válido (10 dígitos). Actualiza su teléfono en el panel; el estado guardado se conserva.",
         },
         422,
       );

@@ -139,14 +139,20 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
           inputMode="tel"
           maxLength={20}
           defaultValue={values.phone}
+          placeholder="320 637 7891"
           aria-invalid={Boolean(fieldErrors.phone)}
-          aria-describedby={fieldErrors.phone ? "profile-phone-error" : undefined}
+          aria-describedby={fieldErrors.phone ? "profile-phone-error" : "profile-phone-hint"}
         />
         {fieldErrors.phone ? (
           <p className="form-field-error" id="profile-phone-error">
             {fieldErrors.phone}
           </p>
-        ) : null}
+        ) : (
+          <p className="form-hint" id="profile-phone-hint">
+            Número de Colombia de 10 dígitos. El +57 se agrega automáticamente. Lo usamos para
+            avisarte por WhatsApp los cambios de tu pedido.
+          </p>
+        )}
       </div>
 
       <button type="submit" className="button button-primary" disabled={pending}>

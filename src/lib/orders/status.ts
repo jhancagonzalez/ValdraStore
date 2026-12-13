@@ -37,3 +37,29 @@ export const isOrderStatus = (value: unknown): value is OrderStatus =>
 
 export const canTransitionOrderStatus = (from: OrderStatus, to: OrderStatus): boolean =>
   ORDER_STATUS_TRANSITIONS[from].includes(to);
+
+/**
+ * El cliente solo cancela pedidos pendientes: una vez en producción la prenda ya
+ * se está elaborando (decisión del usuario del 2026-12-11, ajusta D-05). El
+ * administrador conserva la cancelación desde producción.
+ */
+export const canCustomerCancelOrder = (status: unknown): boolean => status === "pendiente";
+
+/**
+ * Estado guardado de un pedido según su historial: la última transición
+ * registrada, o «pendiente» si aún no tiene ninguna (estado inicial).
+ */
+export const savedOrderStatus = (history: unknown): OrderStatus => {
+  const entries = Array.isArray(history) ? history : [];
+  const last = entries.at(-1) as { toStatus?: unknown } | undefined;
+  return isOrderStatus(last?.toStatus) ? last.toStatus : "pendiente";
+};
+
+/**
+ * Estados que el panel ofrece para un pedido: el guardado y los siguientes
+ * permitidos. Así no se puede volver de «En producción» a «Pendiente».
+ */
+export const selectableOrderStatuses = (saved: OrderStatus): OrderStatus[] => [
+  saved,
+  ...ORDER_STATUS_TRANSITIONS[saved],
+];

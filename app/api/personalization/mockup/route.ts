@@ -336,7 +336,8 @@ const runModel = async (form: FormData): Promise<ProviderResult> => {
     };
   }
 
-  if (rawBody.includes("flagged") || rawBody.includes("moderation")) {
+  // Solo en respuestas sin éxito: la imagen en base64 puede contener esas letras por azar.
+  if (!rawBody.includes('"success":true') && /flagged|moderation/i.test(rawBody)) {
     return {
       ok: false,
       status: 400,
@@ -372,8 +373,10 @@ const generateFromBase = async (
 ): Promise<ProviderResult> => {
   const form = new FormData();
   form.append("prompt", prompt);
+  // FLUX.2 [klein] en Workers AI solo usa la imagen si el campo es `input_image_0`
+  // (comprobado el 2026-12-13); con `input_image` la ignoraba y la prenda salía del texto.
   form.append(
-    "input_image",
+    "input_image_0",
     new Blob([new Uint8Array(baseImage)], { type: mimeType }),
     mimeType === "image/png"
       ? "prenda.png"

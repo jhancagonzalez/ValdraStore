@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProductVariants, getPublishedProductById } from "@/lib/catalog";
+import { getDisplayPrice } from "@/lib/catalog-price";
 import { visibleCategoryOf } from "@/lib/categories";
 import { collectProductImages } from "@/lib/media";
 import type { Variant, VariantOption, VariantType } from "../../../../payload-types";
@@ -61,10 +63,11 @@ export default async function ProductDetailPage({ params, searchParams }: Produc
   const basePrice = product.priceInCOPEnabled ? (product.priceInCOP ?? null) : null;
   const parsedPage = Number.parseInt(pageParam ?? "1", 10);
   const catalogPage = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+  const soldOut = product.catalogStock === 0;
 
   return (
     <main className="page">
-      <article className="product-detail">
+      <article className="product-detail" data-soldout={soldOut || undefined}>
         <ProductGallery images={images} fallbackAlt={product.title} />
         <div className="product-meta">
           <div className="detail-row">
@@ -75,14 +78,29 @@ export default async function ProductDetailPage({ params, searchParams }: Produc
             <span className="detail-label">Material</span>
             <span>{product.material}</span>
           </div>
-          <VariantSelector
-            basePrice={basePrice}
-            optionTypes={optionTypes}
-            variants={variants}
-            productId={product.id}
-            title={product.title}
-            soldOut={product.catalogStock === 0}
-          />
+          {soldOut ? (
+            // Agotada: sin selector ni pedido; solo el aviso y el regreso al catálogo.
+            <div className="detail-soldout" role="status">
+              <span className="detail-soldout-tag">Agotada</span>
+              <p className="detail-soldout-title">Esta prenda no está disponible por ahora.</p>
+              <p className="detail-soldout-text">
+                Se acabaron las unidades. Mira otras prendas del catálogo o crea la tuya en el
+                personalizador.
+              </p>
+              <Link className="button button-secondary" href="/personalizar">
+                Ir al personalizador
+              </Link>
+            </div>
+          ) : (
+            <VariantSelector
+              basePrice={basePrice}
+              displayPrice={getDisplayPrice(product, variantDocs)}
+              optionTypes={optionTypes}
+              variants={variants}
+              productId={product.id}
+              title={product.title}
+            />
+          )}
           <div className="detail-back">
             <BackToCatalogButton page={catalogPage} />
           </div>
